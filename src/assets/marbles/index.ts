@@ -30,6 +30,8 @@ export const productImageMap: Record<string, string> = {
   "Calacatta Gold": calacattaGold,
   "Carrara White": carraraWhite,
   "Statuario": statuario,
+  "Cream (Botticino Cream)": carraraWhite,
+  "Botticino Fancy": calacattaGold,
   "Classic Travertine": classicTravertine,
   "Silver Travertine": silverTravertine,
   "Tropical Green Granite": tropicalGreen,
