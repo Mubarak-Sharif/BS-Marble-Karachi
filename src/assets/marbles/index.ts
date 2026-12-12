@@ -11,6 +11,10 @@ import statuario from "./statuario.jpg";
 import classicTravertine from "./classic-travertine.jpg";
 import silverTravertine from "./silver-travertine.jpg";
 import tropicalGreen from "./tropical-green.jpg";
+import blackAndGold from "./black-and-gold.png.asset.json";
+import blackAndWhite from "./black-and-white.png.asset.json";
+import taveraTravera from "./tavera-travera.jpg.asset.json";
+import verona from "./verona.jpg.asset.json";
 
 // Category images
 import italianMarbleCat from "./italian-marble-cat.jpg";
@@ -21,6 +25,10 @@ import travertineCat from "./travertine-cat.jpg";
 
 // Map product names to images
 export const productImageMap: Record<string, string> = {
+  "Black & Gold": blackAndGold.url,
+  "Black & White": blackAndWhite.url,
+  "Tavera / Travera": taveraTravera.url,
+  "Verona": verona.url,
   "Badal Grey": badalGrey,
   "Sunny Grey": sunnyGrey,
   "Ziarat White": ziaratWhite,
