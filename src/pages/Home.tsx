@@ -8,12 +8,13 @@ import CategoryCard from "@/components/CategoryCard";
 import { useData } from "@/contexts/DataContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import heroImage from "@/assets/marbles/ziarat-white.jpg";
+import { getFeaturedProducts } from "@/lib/product-presentation";
 
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
   const { products, categories, settings, loading, error } = useData();
-  const featured = products.filter(p => p.featured);
+  const featured = getFeaturedProducts(products);
   const activeCategories = categories.filter(c => c.is_active);
   const whatsapp = settings?.whatsapp_number || "";
 
@@ -98,7 +99,7 @@ const Home = () => {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {featured.slice(0, 4).map((p, i) => (
+              {featured.map((p, i) => (
                 <div key={p.id} className="animate-fade-in" style={{ animationDelay: `${i * 100}ms` }}>
                   <ProductCard product={p} />
                 </div>

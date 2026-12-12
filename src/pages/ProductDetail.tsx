@@ -12,13 +12,14 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { productImageMap } from "@/assets/marbles";
+import { getWhatsAppOrderUrl } from "@/lib/product-presentation";
 
 const stockColors: Record<string, string> = { IN_STOCK: "text-green-400", LIMITED: "text-yellow-400", OUT_OF_STOCK: "text-red-400" };
 const stockLabels: Record<string, string> = { IN_STOCK: "In Stock", LIMITED: "Limited Stock", OUT_OF_STOCK: "Out of Stock" };
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const { products, categories, settings, loading } = useData();
+  const { products, categories, loading } = useData();
   const { addToCart } = useCart();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -26,7 +27,6 @@ const ProductDetail = () => {
   const [imgIdx, setImgIdx] = useState(0);
 
   const product = products.find(p => p.id === id);
-  const whatsapp = settings?.whatsapp_number || "";
 
   if (loading) return (
     <div className="min-h-screen bg-background">
@@ -53,7 +53,6 @@ const ProductDetail = () => {
   const images = allImages.length > 0 ? allImages : ["/placeholder.svg"];
   const similar = products.filter(p => p.id !== product.id && p.category_id === product.category_id).slice(0, 4);
   const price = Number(product.price_per_sqft);
-  const waMsg = `Hi! I'm interested in *${product.name}* - Rs.${price}/sqft. Please share more details.`;
   const thicknessArr = product.thickness_options || [];
 
   const handleAddToCart = () => {
@@ -128,15 +127,13 @@ const ProductDetail = () => {
                     Buy Now
                   </Button>
                 </div>
-                {whatsapp && (
-                  <a href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(waMsg)}`} target="_blank" rel="noopener">
-                    <Button variant="outline" className="w-full gap-2 border-green-500/30 text-green-400 hover:bg-green-500/10 mt-1">
-                      <MessageCircle className="w-4 h-4" /> WhatsApp Inquiry
-                    </Button>
-                  </a>
-                )}
               </div>
             )}
+            <Button asChild variant="outline" className="w-full gap-2 border-green-500/30 text-green-400 hover:bg-green-500/10">
+              <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft)} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="w-4 h-4" /> Order on WhatsApp
+              </a>
+            </Button>
           </div>
         </div>
 

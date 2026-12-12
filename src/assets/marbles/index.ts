@@ -15,6 +15,8 @@ import blackAndGold from "./black-and-gold.png.asset.json";
 import blackAndWhite from "./black-and-white.png.asset.json";
 import taveraTravera from "./tavera-travera.jpg.asset.json";
 import verona from "./verona.jpg.asset.json";
+import botticinoCream from "./botticino-cream-texture.jpg.asset.json";
+import botticinoFancy from "./botticino-fancy-texture.jpg.asset.json";
 
 // Category images
 import italianMarbleCat from "./italian-marble-cat.jpg";
@@ -38,8 +40,8 @@ export const productImageMap: Record<string, string> = {
   "Calacatta Gold": calacattaGold,
   "Carrara White": carraraWhite,
   "Statuario": statuario,
-  "Cream (Botticino Cream)": carraraWhite,
-  "Botticino Fancy": calacattaGold,
+  "Cream (Botticino Cream)": botticinoCream.url,
+  "Botticino Fancy": botticinoFancy.url,
   "Classic Travertine": classicTravertine,
   "Silver Travertine": silverTravertine,
   "Tropical Green Granite": tropicalGreen,

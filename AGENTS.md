@@ -1,0 +1,2 @@
+# Project rules
+- Keep product WhatsApp URLs and the homepage featured cap in `src/lib/product-presentation.ts` with focused tests, so product messages remain URL-encoded and the homepage selection stays bounded.
