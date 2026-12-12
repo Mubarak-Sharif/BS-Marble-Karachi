@@ -7,7 +7,7 @@ import ProductCard from "@/components/ProductCard";
 import CategoryCard from "@/components/CategoryCard";
 import { useData } from "@/contexts/DataContext";
 import { Skeleton } from "@/components/ui/skeleton";
-import heroImage from "@/assets/marbles/ziarat-white.jpg";
+import heroImage from "@/assets/marbles/hero-marble.jpg";
 import { getFeaturedProducts } from "@/lib/product-presentation";
 
 const Home = () => {
@@ -29,8 +29,8 @@ const Home = () => {
 
       {/* Hero */}
       <section className="relative px-4 py-12 md:py-20 overflow-hidden">
-        <img src={heroImage} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-background" />
+        <img src={heroImage} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-background" />
         <div className="container mx-auto max-w-2xl text-center space-y-5 animate-fade-in relative">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium mx-auto">
             <Sparkles className="w-3 h-3" /> Premium Quality Stone

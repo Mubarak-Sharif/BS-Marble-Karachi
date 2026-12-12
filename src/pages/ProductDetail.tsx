@@ -25,6 +25,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const [qty, setQty] = useState(10);
   const [imgIdx, setImgIdx] = useState(0);
+  const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
 
   const product = products.find(p => p.id === id);
 
@@ -49,8 +50,20 @@ const ProductDetail = () => {
 
   const category = categories.find(c => c.id === product.category_id);
   const localImg = productImageMap[product.name];
-  const allImages = [localImg, product.primary_image_url, ...(product.gallery_image_urls || [])].filter(Boolean) as string[];
-  const images = allImages.length > 0 ? allImages : ["/placeholder.svg"];
+  // Local image already covers the primary photo. The database primary URL can
+  // point at a Lovable-hosted asset path that does not exist on Netlify, which
+  // showed as a broken second thumbnail, so skip it when a local image exists.
+  const gallery = (product.gallery_image_urls || []).filter(
+    (url): url is string => Boolean(url) && !url.includes("__l5e") && !url.includes(".asset.json")
+  );
+  const candidates = [localImg, ...(localImg ? [] : [product.primary_image_url]), ...gallery]
+    .filter(Boolean) as string[];
+  const uniqueImages = Array.from(new Set(candidates));
+  const visibleImages = uniqueImages.filter(img => !brokenImages.has(img));
+  const images = visibleImages.length > 0 ? visibleImages : ["/placeholder.svg"];
+  const safeImgIdx = Math.min(imgIdx, images.length - 1);
+  const markBroken = (img: string) =>
+    setBrokenImages(prev => (prev.has(img) ? prev : new Set(prev).add(img)));
   const similar = products.filter(p => p.id !== product.id && p.category_id === product.category_id).slice(0, 4);
   const price = Number(product.price_per_sqft);
   const thicknessArr = product.thickness_options || [];
@@ -71,14 +84,14 @@ const ProductDetail = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-3">
             <div className="aspect-square rounded-lg overflow-hidden border border-border">
-              <img src={images[imgIdx]} alt={product.name} className="w-full h-full object-cover" />
+              <img src={images[safeImgIdx]} alt={product.name} className="w-full h-full object-cover" onError={() => markBroken(images[safeImgIdx])} />
             </div>
             {images.length > 1 && (
               <div className="flex gap-2">
                 {images.map((img, i) => (
                   <button key={i} onClick={() => setImgIdx(i)}
-                    className={`w-16 h-16 rounded-md overflow-hidden border-2 ${i === imgIdx ? "border-primary" : "border-border"}`}>
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    className={`w-16 h-16 rounded-md overflow-hidden border-2 ${i === safeImgIdx ? "border-primary" : "border-border"}`}>
+                    <img src={img} alt="" className="w-full h-full object-cover" onError={() => markBroken(img)} />
                   </button>
                 ))}
               </div>
