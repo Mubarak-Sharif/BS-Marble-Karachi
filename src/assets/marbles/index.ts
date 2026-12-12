@@ -11,12 +11,12 @@ import statuario from "./statuario.jpg";
 import classicTravertine from "./classic-travertine.jpg";
 import silverTravertine from "./silver-travertine.jpg";
 import tropicalGreen from "./tropical-green.jpg";
-import blackAndGold from "./black-and-gold.png.asset.json";
-import blackAndWhite from "./black-and-white.png.asset.json";
-import taveraTravera from "./tavera-travera.jpg.asset.json";
-import verona from "./verona.jpg.asset.json";
-import botticinoCream from "./botticino-cream-texture.jpg.asset.json";
-import botticinoFancy from "./botticino-fancy-texture.jpg.asset.json";
+import blackAndGold from "./black-and-gold.png";
+import blackAndWhite from "./black-and-white.png";
+import taveraTravera from "./tavera-travera.jpg";
+import verona from "./verona.jpg";
+import botticinoCream from "./botticino-cream-texture.jpg";
+import botticinoFancy from "./botticino-fancy-texture.jpg";
 
 // Category images
 import italianMarbleCat from "./italian-marble-cat.jpg";
@@ -27,10 +27,10 @@ import travertineCat from "./travertine-cat.jpg";
 
 // Map product names to images
 export const productImageMap: Record<string, string> = {
-  "Black & Gold": blackAndGold.url,
-  "Black & White": blackAndWhite.url,
-  "Tavera / Travera": taveraTravera.url,
-  "Verona": verona.url,
+  "Black & Gold": blackAndGold,
+  "Black & White": blackAndWhite,
+  "Tavera / Travera": taveraTravera,
+  "Verona": verona,
   "Badal Grey": badalGrey,
   "Sunny Grey": sunnyGrey,
   "Ziarat White": ziaratWhite,
@@ -40,8 +40,8 @@ export const productImageMap: Record<string, string> = {
   "Calacatta Gold": calacattaGold,
   "Carrara White": carraraWhite,
   "Statuario": statuario,
-  "Cream (Botticino Cream)": botticinoCream.url,
-  "Botticino Fancy": botticinoFancy.url,
+  "Cream (Botticino Cream)": botticinoCream,
+  "Botticino Fancy": botticinoFancy,
   "Classic Travertine": classicTravertine,
   "Silver Travertine": silverTravertine,
   "Tropical Green Granite": tropicalGreen,
