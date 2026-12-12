@@ -1,29 +1,83 @@
-# 🏛️ BS Marble Karachi
+<div align="center">
 
-A real-time marble marketplace web app where customers can browse categories, explore featured marbles, and place orders instantly. It includes an admin panel for managing products, orders, users, and store settings.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:121212,100:C9A227&height=210&section=header&text=BS%20Marble%20Karachi&fontSize=46&fontColor=ffffff&fontAlignY=38&desc=Premium%20Marble%20at%20Affordable%20Prices&descSize=18&descAlignY=62&animation=fadeIn" alt="BS Marble Karachi" />
 
-🌐 **Live Demo:** [bsmarble.netlify.app](https://bsmarble.netlify.app/) &nbsp;•&nbsp; 🚀 **Also on Railway:** [homebase-finder-pro-production.up.railway.app](https://homebase-finder-pro-production.up.railway.app/)
+**A real-time marble marketplace: browse categories, explore featured marbles, and order instantly, including on WhatsApp.**
+
+<a href="https://bsmarble.netlify.app/"><img src="https://img.shields.io/badge/Live%20Demo-bsmarble.netlify.app-C9A227?style=for-the-badge" alt="Live Demo" /></a>
+<a href="https://homebase-finder-pro.lovable.app"><img src="https://img.shields.io/badge/Lovable-Preview-6B3FA0?style=for-the-badge" alt="Lovable" /></a>
+<a href="https://homebase-finder-pro-production.up.railway.app/"><img src="https://img.shields.io/badge/Railway-Deployment-0B0D0E?style=for-the-badge&logo=railway&logoColor=white" alt="Railway" /></a>
+
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
+![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)
+
+</div>
+
+---
 
 ![BS Marble Karachi - Home](screenshots/home.png)
 
 ## ✨ Features
 
-**Customers**
-- Browse 5 categories: Italian Marble, Pakistani Marble, Granite, Onyx, and Travertine
-- Search and filter by category, color, usage, and newest
-- Price per sqft and stock status (In Stock / Limited) on every product
-- Cart, sign up / login, and standard or bulk orders
-- Calculator page and a WhatsApp contact button
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🛍️ For Customers</h3>
+      <ul>
+        <li>Browse 5 categories: Italian Marble, Pakistani Marble, Granite, Onyx, and Travertine</li>
+        <li>Search and filter by category, color, usage, and newest</li>
+        <li>Price per sqft and stock status (In Stock / Limited) on every product</li>
+        <li><b>Order on WhatsApp</b> button on every product page, with the product name and price already written in the message</li>
+        <li>Homepage Featured section with 6 selected marbles</li>
+        <li>Cart, sign up / login, and standard or bulk orders</li>
+        <li>Calculator page and a floating WhatsApp contact button</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🛠️ Admin Panel</h3>
+      <ul>
+        <li>Dashboard with total orders, pending, delivered, total sales, and charts</li>
+        <li>Manage products, categories, orders, and users with role control</li>
+        <li>Store settings: organization name, WhatsApp number, service area, and delivery info</li>
+      </ul>
+      <h3>⚙️ Platform</h3>
+      <ul>
+        <li>Role-based access control (Admin, Manager, Member, Customer)</li>
+        <li>Real-time data sync with Supabase Realtime</li>
+        <li>Responsive on mobile, tablet, and desktop</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-**Admin Panel**
-- Dashboard with total orders, pending, delivered, total sales, and charts
-- Manage products, categories, orders, and users (with role control)
-- Store settings: organization name, WhatsApp number, service area, and delivery info
+## 💰 Pakistani Marble Range
 
-**Platform**
-- Role-based access control (Admin, Manager, Member, Customer)
-- Real-time data sync with Supabase Realtime
-- Responsive design for mobile, tablet, and desktop
+Starting prices per sqft:
+
+| Marble | Starting price |
+|---|---|
+| Tavera / Travera | Rs 85 |
+| Cream (Botticino Cream) | Rs 160 |
+| Botticino Fancy | Rs 170 |
+| Verona | Rs 200 |
+| Black & White | Rs 210 |
+| Black & Gold | Rs 270 |
+| Ziarat White | Rs 320 |
+
+> Final rates can vary by quality and size, so please confirm on WhatsApp before ordering.
+
+## 🏗️ How It Works
+
+```mermaid
+flowchart LR
+    U["Customer / Admin"] --> F["React + TypeScript app<br/>Netlify and Railway"]
+    F --> S[("Supabase<br/>Auth, PostgreSQL, Realtime")]
+    F --> W["WhatsApp order message"]
+```
 
 ## 🛠️ Tech Stack
 
@@ -48,7 +102,7 @@ npm install
 npm run dev
 ```
 
-Create a `.env` file with your own Supabase project values:
+Create a `.env` file with your own Supabase project values (never commit this file):
 
 ```
 VITE_SUPABASE_URL=your_supabase_url
