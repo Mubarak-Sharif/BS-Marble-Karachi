@@ -1,4 +1,4 @@
 # Current tasks
-- Publish the checked checkout and login/sign-up changes.
+No open tasks. Checkout payment details and login/sign-up updates were published by request. Deployment completion remains unverified.
 
-Checks: nine tests passed; browser checked login/sign-up styling, password toggles, and a simulated wrong-password response. Signed-in checkout and real authentication could not be exercised because this user-managed Supabase project cannot mint a test session here.
+Checks: nine frontend tests passed; browser checked login/sign-up styling and password toggles. Real sign-in and signed-in checkout could not be exercised here. Both critical profile/role exposure findings were resolved and the rescan confirmed they were absent; database regression checks deny anonymous and unrelated callers. Other pre-existing security warnings remain.

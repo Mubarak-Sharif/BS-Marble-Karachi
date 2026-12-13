@@ -1,0 +1,2 @@
+ALTER POLICY "Anyone can view profiles" ON public.profiles TO authenticated USING (auth.uid() = id OR public.has_role(auth.uid(), 'ADMIN'));
+ALTER POLICY "Anyone can view roles" ON public.user_roles TO authenticated USING (auth.uid() = user_id OR public.has_role(auth.uid(), 'ADMIN'));
