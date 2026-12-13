@@ -8,11 +8,46 @@ import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useOrders } from "@/contexts/OrderContext";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CheckCircle, MessageCircle, Loader2 } from "lucide-react";
+import { CheckCircle, MessageCircle, Loader2, Copy, CreditCard } from "lucide-react";
 import { generateOrderNumber } from "@/lib/supabase-api";
 import { useToast } from "@/hooks/use-toast";
 
 const areas = ["Gulshan-e-Iqbal", "DHA", "Clifton", "North Nazimabad", "Korangi", "Malir", "Saddar", "PECHS", "Gulistan-e-Jauhar", "Other"];
+
+const PaymentDetails = () => {
+  const { toast } = useToast();
+  const copy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast({ title: "Copied", description: "Payment details copied to clipboard." });
+    } catch {
+      toast({ title: "Could not copy", description: "Please select and copy the number manually.", variant: "destructive" });
+    }
+  };
+  const numberRow = (label: string, value: string, copyLabel: string) => (
+    <div className="flex items-center justify-between gap-2">
+      <p className="min-w-0 text-sm text-muted-foreground">{label}: <span className="block sm:inline font-medium text-foreground break-all select-all">{value}</span></p>
+      <Button type="button" variant="outline" size="sm" aria-label={copyLabel} onClick={() => copy(value)} className="shrink-0 gap-1.5"><Copy className="w-3.5 h-3.5" />Copy</Button>
+    </div>
+  );
+  return (
+    <section aria-labelledby="payment-details-heading" className="rounded-lg border border-primary/30 bg-card p-5 space-y-4">
+      <h2 id="payment-details-heading" className="font-heading text-2xl font-semibold text-primary flex items-center gap-2"><CreditCard className="w-5 h-5" />Payment Details</h2>
+      <div className="space-y-3">
+        <h3 className="font-heading text-xl font-semibold">EasyPaisa</h3>
+        <p className="text-sm text-muted-foreground">Account Name: <span className="text-foreground">Mubarak Sharif</span></p>
+        {numberRow("Number", "03321296311", "Copy EasyPaisa number")}
+      </div>
+      <div className="border-t border-border pt-4 space-y-3">
+        <h3 className="font-heading text-xl font-semibold">Meezan Bank</h3>
+        <p className="text-sm text-muted-foreground">Account Title: <span className="text-foreground">Mubarak Sharif</span></p>
+        {numberRow("Account Number", "10290114844528", "Copy Meezan account number")}
+        {numberRow("IBAN", "PK23MEZN0010290114844528", "Copy Meezan IBAN")}
+      </div>
+      <p className="border-t border-border pt-4 text-sm text-primary leading-relaxed">Payment karne ke baad screenshot WhatsApp 0340-5169129 par bhej dein.</p>
+    </section>
+  );
+};
 
 const Checkout = () => {
   const { cart, clearCart } = useCart();
@@ -149,7 +184,9 @@ const Checkout = () => {
             </div>
           </div>
 
-          <div className="bg-card border border-border rounded-lg p-6 h-fit sticky top-20 space-y-4">
+          <div className="space-y-5 h-fit lg:sticky lg:top-20">
+          <PaymentDetails />
+          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
             <h3 className="font-heading text-xl font-semibold text-foreground">Order Summary</h3>
             <div className="space-y-3">
               {items.map(i => (
@@ -165,6 +202,7 @@ const Checkout = () => {
             <Button type="submit" className="w-full gold-gradient text-primary-foreground font-semibold" disabled={!area || submitting}>
               {submitting ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Placing Order...</> : "Place Order"}
             </Button>
+          </div>
           </div>
         </form>
       </div>
