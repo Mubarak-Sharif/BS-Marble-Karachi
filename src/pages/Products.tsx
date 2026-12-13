@@ -22,7 +22,12 @@ const Products = () => {
   const usages = useMemo(() => [...new Set(products.map(p => p.usage).filter(Boolean) as string[])], [products]);
 
   const filtered = useMemo(() => {
-    let result = [...products];
+    // Hide the old duplicate Ziarat White at Rs 250 (Out of Stock).
+    // Keep only the correct Ziarat White at Rs 320 from the Karachi price list.
+    // This does not delete any database row or change any price.
+    let result = products.filter(
+      p => !(p.name === "Ziarat White" && Number(p.price_per_sqft) === 250)
+    );
     if (categoryFilter !== "all") result = result.filter(p => p.category_id === categoryFilter);
     if (colorFilter !== "all") result = result.filter(p => p.color === colorFilter);
     if (usageFilter !== "all") result = result.filter(p => p.usage === usageFilter);
