@@ -17,6 +17,17 @@ import taveraTravera from "./tavera-travera.jpg";
 import verona from "./verona.jpg";
 import botticinoCream from "./botticino-cream-texture.jpg";
 import botticinoFancy from "./botticino-fancy-texture.jpg";
+import ziaratGrey from "./ziarat-grey.jpg";
+import hoshanic from "./hoshanic.jpg";
+import greenFancy from "./green-fancy.jpg";
+import royalFancy from "./royal-fancy.jpg";
+import chaparRoyal from "./chapar-royal.jpg";
+import lightTavera from "./light-tavera.jpg";
+import cream4Soot from "./cream-4-soot.jpg";
+import lohiMediumTavera from "./lohi-medium-tavera.jpg";
+import makhiDanaVerona from "./makhi-dana-verona.jpg";
+import crystalPlainVerona from "./crystal-plain-verona.jpg";
+import fishGrey from "./fish-grey.jpg";
 
 // Category images
 import italianMarbleCat from "./italian-marble-cat.jpg";
@@ -25,7 +36,6 @@ import graniteCat from "./granite-cat.jpg";
 import onyxCat from "./onyx-cat.jpg";
 import travertineCat from "./travertine-cat.jpg";
 
-// Map product names to images
 export const productImageMap: Record<string, string> = {
   "Black & Gold": blackAndGold,
   "Black & White": blackAndWhite,
@@ -45,13 +55,28 @@ export const productImageMap: Record<string, string> = {
   "Classic Travertine": classicTravertine,
   "Silver Travertine": silverTravertine,
   "Tropical Green Granite": tropicalGreen,
+  "Ziarat Grey": ziaratGrey,
+  "Hoshanic": hoshanic,
+  "Green Fancy": greenFancy,
+  "Royal Fancy": royalFancy,
+  "Chapar Royal": chaparRoyal,
+  "Light Tavera": lightTavera,
+  "Cream 4 Soot": cream4Soot,
+  "Lohi Medium Tavera": lohiMediumTavera,
+  "Makhi Dana Verona": makhiDanaVerona,
+  "Crystal Plain Verona": crystalPlainVerona,
+  "Fish Grey": fishGrey,
 };
 
-// Map category names to images
 export const categoryImageMap: Record<string, string> = {
   "Italian Marble": italianMarbleCat,
   "Pakistani Marble": pakistaniMarbleCat,
   "Granite": graniteCat,
   "Onyx": onyxCat,
   "Travertine": travertineCat,
+  "Ziarat Marble": ziaratWhite,
+  "Royal Marble": royalFancy,
+  "Tavera Marble": lightTavera,
+  "Verona Marble": crystalPlainVerona,
+  "Fancy Marble": greenFancy,
 };
