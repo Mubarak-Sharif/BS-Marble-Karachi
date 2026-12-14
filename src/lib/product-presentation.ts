@@ -1,5 +1,8 @@
 export function getWhatsAppOrderUrl(name: string, pricePerSqft: number | string): string {
-  const message = `Assalam o Alaikum, I want to order ${name} (Rs ${Number(pricePerSqft)}/sqft). Please share details.`;
+  const price = Number(pricePerSqft);
+  const message = price > 0
+    ? `Assalam o Alaikum, I want to order ${name} (Rs ${price}/sqft). Please share details.`
+    : `Assalam o Alaikum, mujhe ${name} premium marble ka rate chahiye. Please rate aur details share kar dein.`;
   return `https://wa.me/923405169129?text=${encodeURIComponent(message)}`;
 }
 
