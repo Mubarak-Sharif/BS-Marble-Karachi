@@ -40,7 +40,7 @@ const Home = () => {
             <span className="text-foreground">at Affordable Prices</span>
           </h1>
           <p className="text-muted-foreground text-sm md:text-base max-w-lg mx-auto">
-            Granite, Ziarat White, Onyx & more — delivered across Karachi
+            Granite, Ziarat White, Onyx & more — delivered across Pakistan
           </p>
           <form onSubmit={handleSearch} className="flex gap-2 max-w-md mx-auto mt-6">
             <div className="relative flex-1">
@@ -136,7 +136,7 @@ const Home = () => {
         <div className="container mx-auto text-center space-y-2">
           <p className="font-heading text-xl font-bold gold-text">{settings?.org_name || "BS Marble Karachi"}</p>
           <p className="text-sm text-muted-foreground">Buy Premium Quality Marble at Affordable Prices</p>
-          <p className="text-[11px] text-muted-foreground/60">BS Marble Karachi, Premium marble delivered across Karachi, WhatsApp 0340-5169129</p>
+          <p className="text-[11px] text-muted-foreground/60">BS Marble Karachi, Premium marble delivered across Pakistan, WhatsApp 0340-5169129</p>
         </div>
       </footer>
 
