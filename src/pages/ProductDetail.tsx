@@ -66,6 +66,7 @@ const ProductDetail = () => {
     setBrokenImages(prev => (prev.has(img) ? prev : new Set(prev).add(img)));
   const similar = products.filter(p => p.id !== product.id && p.category_id === product.category_id).slice(0, 4);
   const price = Number(product.price_per_sqft);
+  const isPremiumEnquiry = !(price > 0);
   const thicknessArr = product.thickness_options || [];
 
   const handleAddToCart = () => {
@@ -105,7 +106,11 @@ const ProductDetail = () => {
                 <Badge variant="outline" className={`text-xs ${stockColors[product.stock_status] || ""}`}>{stockLabels[product.stock_status] || product.stock_status}</Badge>
               </div>
               <h1 className="font-heading text-3xl font-bold text-foreground">{product.name}</h1>
-              <p className="text-2xl font-bold text-primary mt-2">Rs. {price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/sqft</span></p>
+              {isPremiumEnquiry ? (
+                <p className="text-2xl font-bold text-primary mt-2">Rate ke liye rabta karein</p>
+              ) : (
+                <p className="text-2xl font-bold text-primary mt-2">Rs. {price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/sqft</span></p>
+              )}
             </div>
 
             {product.description && <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>}
@@ -124,7 +129,7 @@ const ProductDetail = () => {
               </div>
             )}
 
-            {product.stock_status !== "OUT_OF_STOCK" && (
+            {product.stock_status !== "OUT_OF_STOCK" && !isPremiumEnquiry && (
               <div className="space-y-3 pt-2">
                 <div className="flex items-center gap-3">
                   <label className="text-sm text-muted-foreground">Quantity (sqft):</label>
@@ -144,7 +149,7 @@ const ProductDetail = () => {
             )}
             <Button asChild variant="outline" className="w-full gap-2 border-green-500/30 text-green-400 hover:bg-green-500/10">
               <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="w-4 h-4" /> Order on WhatsApp
+                <MessageCircle className="w-4 h-4" /> {isPremiumEnquiry ? "Rate ke liye WhatsApp karein" : "Order on WhatsApp"}
               </a>
             </Button>
           </div>
