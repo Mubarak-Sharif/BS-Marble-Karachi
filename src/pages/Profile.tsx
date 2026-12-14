@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import Footer from "@/components/Footer";
 import RoleBadge from "@/components/RoleBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { LogOut, Edit, Loader2 } from "lucide-react";
@@ -27,6 +28,7 @@ const Profile = () => {
         <h2 className="font-heading text-2xl font-bold text-foreground mb-4">Login to View Profile</h2>
         <Link to="/login"><Button className="gold-gradient text-primary-foreground">Login</Button></Link>
       </div>
+      <Footer />
       <BottomNav />
     </div>
   );
@@ -93,6 +95,7 @@ const Profile = () => {
           </Button>
         </div>
       </div>
+      <Footer />
       <BottomNav />
     </div>
   );

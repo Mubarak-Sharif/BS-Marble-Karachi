@@ -1,10 +1,11 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ShoppingCart, MessageCircle } from "lucide-react";
+import { ArrowLeft, ShoppingCart, MessageCircle, Truck, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProductReviews from "@/components/ProductReviews";
 import { Badge } from "@/components/ui/badge";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import { useData } from "@/contexts/DataContext";
 import { useCart } from "@/contexts/CartContext";
@@ -13,6 +14,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { productImageMap } from "@/assets/marbles";
 import { getWhatsAppOrderUrl } from "@/lib/product-presentation";
+import { useDocumentTitle } from "@/hooks/use-document-title";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 const stockColors: Record<string, string> = { IN_STOCK: "text-green-400", LIMITED: "text-yellow-400", OUT_OF_STOCK: "text-red-400" };
 const stockLabels: Record<string, string> = { IN_STOCK: "In Stock", LIMITED: "Limited Stock", OUT_OF_STOCK: "Out of Stock" };
@@ -24,15 +27,17 @@ const ProductDetail = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [qty, setQty] = useState(10);
+  const [enquiryArea, setEnquiryArea] = useState(100);
   const [imgIdx, setImgIdx] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
 
-  const product = products.find(p => p.id === id);
+  const product = products.find(item => item.id === id);
+  useDocumentTitle(`${product?.name || "Product"} | BS Marble Karachi`);
 
   if (loading) return (
     <div className="min-h-screen bg-background">
       <TopBar />
-      <div className="container mx-auto px-4 py-8 space-y-4">
+      <div className="container mx-auto space-y-4 px-4 py-8">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="aspect-square max-w-lg rounded-lg" />
       </div>
@@ -40,31 +45,31 @@ const ProductDetail = () => {
   );
 
   if (!product) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="text-center space-y-4">
-        <h1 className="font-heading text-2xl font-bold">Product Not Found</h1>
-        <Link to="/products"><Button>Browse Products</Button></Link>
+    <div className="min-h-screen bg-background">
+      <TopBar />
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="space-y-4 text-center">
+          <h1 className="font-heading text-2xl font-bold">Product Not Found</h1>
+          <Link to="/products"><Button>Browse Products</Button></Link>
+        </div>
       </div>
+      <Footer />
+      <BottomNav />
     </div>
   );
 
-  const category = categories.find(c => c.id === product.category_id);
+  const category = categories.find(item => item.id === product.category_id);
   const localImg = productImageMap[product.name];
-  // Local image already covers the primary photo. The database primary URL can
-  // point at a Lovable-hosted asset path that does not exist on Netlify, which
-  // showed as a broken second thumbnail, so skip it when a local image exists.
   const gallery = (product.gallery_image_urls || []).filter(
-    (url): url is string => Boolean(url) && !url.includes("__l5e") && !url.includes(".asset.json")
+    (url): url is string => Boolean(url) && !url.includes("__l5e") && !url.includes(".asset.json"),
   );
-  const candidates = [localImg, ...(localImg ? [] : [product.primary_image_url]), ...gallery]
-    .filter(Boolean) as string[];
+  const candidates = [localImg, ...(localImg ? [] : [product.primary_image_url]), ...gallery].filter(Boolean) as string[];
   const uniqueImages = Array.from(new Set(candidates));
-  const visibleImages = uniqueImages.filter(img => !brokenImages.has(img));
+  const visibleImages = uniqueImages.filter(image => !brokenImages.has(image));
   const images = visibleImages.length > 0 ? visibleImages : ["/placeholder.svg"];
   const safeImgIdx = Math.min(imgIdx, images.length - 1);
-  const markBroken = (img: string) =>
-    setBrokenImages(prev => (prev.has(img) ? prev : new Set(prev).add(img)));
-  const similar = products.filter(p => p.id !== product.id && p.category_id === product.category_id).slice(0, 4);
+  const markBroken = (image: string) => setBrokenImages(previous => previous.has(image) ? previous : new Set(previous).add(image));
+  const similar = products.filter(item => item.id !== product.id && item.category_id === product.category_id).slice(0, 4);
   const price = Number(product.price_per_sqft);
   const isPremiumEnquiry = !(price > 0);
   const thicknessArr = product.thickness_options || [];
@@ -77,22 +82,31 @@ const ProductDetail = () => {
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       <TopBar />
-      <div className="container mx-auto px-4 py-4">
-        <Link to="/products" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
-          <ArrowLeft className="w-4 h-4" /> Back to Products
+      <main className="container mx-auto px-4 py-4">
+        <Breadcrumb className="mb-3">
+          <BreadcrumbList>
+            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/">Home</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/products">Products</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <Link to="/products" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" /> Back to Products
         </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div className="space-y-3">
-            <div className="aspect-square rounded-lg overflow-hidden border border-border">
-              <img src={images[safeImgIdx]} alt={product.name} className="w-full h-full object-cover" onError={() => markBroken(images[safeImgIdx])} />
+            <div className="aspect-square overflow-hidden rounded-lg border border-border bg-secondary">
+              <img src={images[safeImgIdx]} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover" onError={() => markBroken(images[safeImgIdx])} />
             </div>
             {images.length > 1 && (
               <div className="flex gap-2">
-                {images.map((img, i) => (
-                  <button key={i} onClick={() => setImgIdx(i)}
-                    className={`w-16 h-16 rounded-md overflow-hidden border-2 ${i === safeImgIdx ? "border-primary" : "border-border"}`}>
-                    <img src={img} alt="" className="w-full h-full object-cover" onError={() => markBroken(img)} />
+                {images.map((image, index) => (
+                  <button key={image} type="button" aria-label={`View ${product.name} image ${index + 1}`} onClick={() => setImgIdx(index)}
+                    className={`h-16 w-16 overflow-hidden rounded-md border-2 ${index === safeImgIdx ? "border-primary" : "border-border"}`}>
+                    <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" onError={() => markBroken(image)} />
                   </button>
                 ))}
               </div>
@@ -101,30 +115,30 @@ const ProductDetail = () => {
 
           <div className="space-y-5">
             <div>
-              <div className="flex flex-wrap gap-2 mb-2">
+              <div className="mb-2 flex flex-wrap gap-2">
                 <Badge variant="outline" className="text-xs">{category?.name}</Badge>
                 <Badge variant="outline" className={`text-xs ${stockColors[product.stock_status] || ""}`}>{stockLabels[product.stock_status] || product.stock_status}</Badge>
               </div>
               <h1 className="font-heading text-3xl font-bold text-foreground">{product.name}</h1>
               {isPremiumEnquiry ? (
-                <p className="text-2xl font-bold text-primary mt-2">Rate ke liye rabta karein</p>
+                <p className="mt-2 text-2xl font-bold text-primary">Rate ke liye rabta karein</p>
               ) : (
-                <p className="text-2xl font-bold text-primary mt-2">Rs. {price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/sqft</span></p>
+                <p className="mt-2 text-2xl font-bold text-primary">Rs. {price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/sqft</span></p>
               )}
             </div>
 
-            {product.description && <p className="text-sm text-muted-foreground leading-relaxed">{product.description}</p>}
+            {product.description && <p className="text-sm leading-relaxed text-muted-foreground">{product.description}</p>}
 
             <div className="grid grid-cols-2 gap-3 text-sm">
-              {product.origin && <div className="bg-secondary rounded-lg p-3"><span className="text-muted-foreground">Origin:</span> <span className="text-foreground font-medium block">{product.origin}</span></div>}
-              {product.color && <div className="bg-secondary rounded-lg p-3"><span className="text-muted-foreground">Color:</span> <span className="text-foreground font-medium block">{product.color}</span></div>}
-              {product.finish && <div className="bg-secondary rounded-lg p-3"><span className="text-muted-foreground">Finish:</span> <span className="text-foreground font-medium block">{product.finish}</span></div>}
-              {thicknessArr.length > 0 && <div className="bg-secondary rounded-lg p-3"><span className="text-muted-foreground">Thickness:</span> <span className="text-foreground font-medium block">{thicknessArr.join(", ")}</span></div>}
+              {product.origin && <div className="rounded-lg bg-secondary p-3"><span className="text-muted-foreground">Origin:</span> <span className="block font-medium text-foreground">{product.origin}</span></div>}
+              {product.color && <div className="rounded-lg bg-secondary p-3"><span className="text-muted-foreground">Color:</span> <span className="block font-medium text-foreground">{product.color}</span></div>}
+              {product.finish && <div className="rounded-lg bg-secondary p-3"><span className="text-muted-foreground">Finish:</span> <span className="block font-medium text-foreground">{product.finish}</span></div>}
+              {thicknessArr.length > 0 && <div className="rounded-lg bg-secondary p-3"><span className="text-muted-foreground">Thickness:</span> <span className="block font-medium text-foreground">{thicknessArr.join(", ")}</span></div>}
             </div>
 
             {product.usage && (
               <div>
-                <p className="text-sm text-muted-foreground mb-2">Usage:</p>
+                <p className="mb-2 text-sm text-muted-foreground">Usage:</p>
                 <Badge variant="secondary" className="text-xs">{product.usage}</Badge>
               </div>
             )}
@@ -132,43 +146,50 @@ const ProductDetail = () => {
             {product.stock_status !== "OUT_OF_STOCK" && !isPremiumEnquiry && (
               <div className="space-y-3 pt-2">
                 <div className="flex items-center gap-3">
-                  <label className="text-sm text-muted-foreground">Quantity (sqft):</label>
-                  <input type="number" value={qty} onChange={e => setQty(Math.max(1, Number(e.target.value)))} min={1}
-                    className="w-24 px-3 py-2 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                  <label htmlFor="product-quantity" className="text-sm text-muted-foreground">Quantity (sqft):</label>
+                  <input id="product-quantity" type="number" value={qty} onChange={event => setQty(Math.max(1, Number(event.target.value)))} min={1}
+                    className="w-24 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
                   <span className="text-sm text-muted-foreground">= Rs. {(qty * price).toLocaleString()}</span>
                 </div>
                 <div className="flex gap-2">
-                  <Button onClick={handleAddToCart} className="flex-1 gold-gradient text-primary-foreground gap-2">
-                    <ShoppingCart className="w-4 h-4" /> Add to Cart
-                  </Button>
-                  <Button onClick={() => { handleAddToCart(); navigate("/cart"); }} variant="outline" className="flex-1 border-primary/30 text-foreground">
-                    Buy Now
-                  </Button>
+                  <Button onClick={handleAddToCart} className="flex-1 gap-2 gold-gradient text-primary-foreground"><ShoppingCart className="h-4 w-4" /> Add to Cart</Button>
+                  <Button onClick={() => { handleAddToCart(); navigate("/cart"); }} variant="outline" className="flex-1 border-primary/30 text-foreground">Buy Now</Button>
                 </div>
               </div>
             )}
+
+            {isPremiumEnquiry && (
+              <div className="rounded-lg border border-primary/20 bg-card p-4">
+                <label htmlFor="enquiry-area" className="text-sm font-medium text-foreground">Required area (sqft)</label>
+                <input id="enquiry-area" type="number" inputMode="decimal" value={enquiryArea} onChange={event => setEnquiryArea(Math.max(1, Number(event.target.value)))} min={1}
+                  className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                <p className="mt-2 text-xs text-muted-foreground">This area will be included in your WhatsApp rate enquiry.</p>
+              </div>
+            )}
+
             <Button asChild variant="outline" className="w-full gap-2 border-green-500/30 text-green-400 hover:bg-green-500/10">
-              <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="w-4 h-4" /> {isPremiumEnquiry ? "Rate ke liye WhatsApp karein" : "Order on WhatsApp"}
+              <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft, isPremiumEnquiry ? enquiryArea : undefined)} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="h-4 w-4" /> {isPremiumEnquiry ? "Rate ke liye WhatsApp karein" : "Order on WhatsApp"}
               </a>
             </Button>
+
+            <section aria-label="Delivery and payment summary" className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm">
+              <div className="flex gap-3"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Delivery across Pakistan</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Delivery charges and time are confirmed on WhatsApp based on your city and quantity.</p></div></div>
+              <div className="flex gap-3 border-t border-border pt-3"><CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Payment and help</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Payment details are shown at checkout. WhatsApp help is available for rates and ordering.</p></div></div>
+            </section>
           </div>
         </div>
 
         {similar.length > 0 && (
           <div className="mt-12">
-            <h2 className="font-heading text-2xl font-bold text-foreground mb-4">Similar Products</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {similar.map(p => <ProductCard key={p.id} product={p} />)}
-            </div>
+            <h2 className="mb-4 font-heading text-2xl font-bold text-foreground">Similar Products</h2>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{similar.map(item => <ProductCard key={item.id} product={item} />)}</div>
           </div>
         )}
 
-        {/* Reviews */}
-        <div className="mt-12">
-          <ProductReviews productId={product.id} />
-        </div>
-      </div>
+        <div className="mt-12"><ProductReviews productId={product.id} /></div>
+      </main>
+      <Footer />
       <BottomNav />
     </div>
   );

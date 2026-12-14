@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import Footer from "@/components/Footer";
 import { useOrders } from "@/contexts/OrderContext";
 import { ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,7 @@ const MyOrders = () => {
           </div>
         )}
       </div>
+      <Footer />
       <BottomNav />
     </div>
   );

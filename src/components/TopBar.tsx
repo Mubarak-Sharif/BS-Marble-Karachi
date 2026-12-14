@@ -32,7 +32,7 @@ const TopBar = () => {
         <div className="flex items-center gap-3">
           <NotificationBell />
           
-          <Link to="/cart" className="relative hidden md:block">
+          <Link to="/cart" aria-label="View cart" className="relative hidden md:block">
             <ShoppingCart className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" />
             {cartCount > 0 && (
               <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full gold-gradient text-[10px] font-bold flex items-center justify-center text-primary-foreground">{cartCount}</span>
@@ -46,7 +46,7 @@ const TopBar = () => {
                   <LayoutDashboard className="w-3 h-3" /> Dashboard
                 </Link>
               )}
-              <Link to="/profile" className="text-muted-foreground hover:text-foreground transition-colors">
+              <Link to="/profile" aria-label="View profile" className="text-muted-foreground hover:text-foreground transition-colors">
                 <User className="w-5 h-5" />
               </Link>
             </div>
@@ -56,7 +56,7 @@ const TopBar = () => {
             </Link>
           )}
 
-          <button className="md:hidden text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
+          <button type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} className="md:hidden text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>

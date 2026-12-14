@@ -3,9 +3,22 @@ import { DbCategory } from "@/lib/supabase-api";
 import FallbackImage from "@/components/FallbackImage";
 import { categoryImageMap } from "@/assets/marbles";
 
+const categoryDescriptions: Record<string, string> = {
+  "Pakistani Marble": "Pakistani marble varieties for flooring, stairs and interiors.",
+  "Granite": "Durable granite for flooring, stairs and kitchen countertops.",
+  "Onyx": "Translucent onyx for feature walls and decorative interiors.",
+  "Travertine": "Natural travertine with warm tones for floors and walls.",
+  "Premium Marble": "Premium marble varieties with rates confirmed on WhatsApp.",
+  "Ziarat Marble": "Ziarat White and Ziarat Grey marble varieties.",
+  "Royal Marble": "Royal Fancy and Chapar Royal marble varieties.",
+  "Tavera Marble": "Light, medium and classic Tavera marble varieties.",
+  "Verona Marble": "Verona marble varieties in a range of natural shades.",
+  "Fancy Marble": "Decorative fancy marble varieties for interior projects.",
+};
+
 const CategoryCard = ({ category }: { category: DbCategory }) => (
   <Link to={`/products?category=${category.id}`} className="group block">
-    <div className="relative aspect-square rounded-xl overflow-hidden border border-border hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
+    <div className="relative aspect-square rounded-xl overflow-hidden border border-border bg-secondary hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
       {category.image_url ? (
         <FallbackImage
           src={categoryImageMap[category.name] || category.image_url}
@@ -20,7 +33,7 @@ const CategoryCard = ({ category }: { category: DbCategory }) => (
       <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-transparent" />
       <div className="absolute bottom-3 left-3 right-3">
         <h3 className="font-heading text-lg font-bold text-foreground drop-shadow-sm">{category.name}</h3>
-        <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{category.description}</p>
+        <p className="text-xs text-muted-foreground leading-snug mt-0.5">{categoryDescriptions[category.name] || category.description}</p>
       </div>
     </div>
   </Link>

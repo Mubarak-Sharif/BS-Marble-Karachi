@@ -1,4 +1,10 @@
 # Current tasks
-No open tasks. Checkout payment details and login/sign-up updates were published by request. Deployment completion remains unverified.
 
-Checks: nine frontend tests passed; browser checked login/sign-up styling and password toggles. Real sign-in and signed-in checkout could not be exercised here. Both critical profile/role exposure findings were resolved and the rescan confirmed they were absent; database regression checks deny anonymous and unrelated callers. Other pre-existing security warnings remain.
+- [ ] Improve catalog ordering, premium pricing, filters, headings, and image loading.
+- [ ] Add wastage and WhatsApp estimates to the calculator without zero-price estimates.
+- [ ] Improve premium product enquiries, specifications, breadcrumbs, and delivery guidance.
+- [ ] Add homepage trust, delivery, payment, and FAQ sections with truthful copy.
+- [ ] Add the shared customer footer, empty-cart guidance, accessibility labels, and page titles.
+- [ ] Run focused tests and browser checks for the 61-product catalog and requested flows.
+
+Previous checkout/login work remains published. No database, price, payment, authentication, or catalog changes are planned for this batch.

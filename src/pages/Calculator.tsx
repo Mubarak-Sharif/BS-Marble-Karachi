@@ -1,87 +1,126 @@
 import { useState } from "react";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import Footer from "@/components/Footer";
 import { useData } from "@/contexts/DataContext";
-import { Calculator as CalcIcon } from "lucide-react";
+import { Calculator as CalcIcon, MessageCircle } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { calculateMarbleEstimate } from "@/lib/calculator";
+import { getWhatsAppEstimateUrl } from "@/lib/product-presentation";
+import { useDocumentTitle } from "@/hooks/use-document-title";
+
+const formatNumber = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 const Calculator = () => {
   const { products } = useData();
   const [length, setLength] = useState("");
   const [width, setWidth] = useState("");
   const [rooms, setRooms] = useState("1");
+  const [wastage, setWastage] = useState("10");
   const [productId, setProductId] = useState("none");
+  useDocumentTitle("Marble Calculator | BS Marble Karachi");
 
-  const area = (Number(length) || 0) * (Number(width) || 0) * (Number(rooms) || 1);
-  const selectedProduct = products.find(p => p.id === productId);
-  const cost = selectedProduct ? area * Number(selectedProduct.price_per_sqft) : 0;
+  const selectedProduct = products.find(product => product.id === productId);
+  const estimate = calculateMarbleEstimate({
+    length,
+    width,
+    rooms,
+    wastagePercent: wastage,
+    pricePerSqft: selectedProduct?.price_per_sqft || 0,
+  });
+  const canSend = Boolean(selectedProduct && estimate.baseArea > 0);
+  const estimateUrl = selectedProduct ? getWhatsAppEstimateUrl({
+    productName: selectedProduct.name,
+    length: Number(length) || 0,
+    width: Number(width) || 0,
+    rooms: estimate.rooms,
+    baseArea: estimate.baseArea,
+    wastagePercent: estimate.wastagePercent,
+    wastageArea: estimate.wastageArea,
+    totalArea: estimate.totalArea,
+    rate: estimate.rate,
+    materialCost: estimate.materialCost,
+  }) : "";
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       <TopBar />
-      <div className="container mx-auto px-4 py-6 max-w-md">
-        <div className="flex items-center gap-2 mb-6">
-          <CalcIcon className="w-6 h-6 text-primary" />
+      <main className="container mx-auto max-w-md px-4 py-6">
+        <div className="mb-6 flex items-center gap-2">
+          <CalcIcon className="h-6 w-6 text-primary" />
           <h1 className="font-heading text-3xl font-bold text-foreground">Marble Calculator</h1>
         </div>
 
-        <div className="bg-card border border-border rounded-lg p-6 space-y-4">
+        <div className="space-y-4 rounded-lg border border-border bg-card p-6">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-sm text-muted-foreground">Length (ft)</label>
-              <input type="number" value={length} onChange={e => setLength(e.target.value)} min={0} placeholder="e.g. 12"
-                className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              <label htmlFor="calculator-length" className="text-sm text-muted-foreground">Length (ft)</label>
+              <input id="calculator-length" type="number" inputMode="decimal" value={length} onChange={event => setLength(event.target.value)} min={0} placeholder="e.g. 12"
+                className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
             </div>
             <div>
-              <label className="text-sm text-muted-foreground">Width (ft)</label>
-              <input type="number" value={width} onChange={e => setWidth(e.target.value)} min={0} placeholder="e.g. 10"
-                className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              <label htmlFor="calculator-width" className="text-sm text-muted-foreground">Width (ft)</label>
+              <input id="calculator-width" type="number" inputMode="decimal" value={width} onChange={event => setWidth(event.target.value)} min={0} placeholder="e.g. 10"
+                className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="calculator-rooms" className="text-sm text-muted-foreground">Number of Rooms</label>
+              <input id="calculator-rooms" type="number" inputMode="numeric" value={rooms} onChange={event => setRooms(event.target.value)} min={1} placeholder="1"
+                className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+            </div>
+            <div>
+              <label htmlFor="calculator-wastage" className="text-sm text-muted-foreground">Wastage (%)</label>
+              <input id="calculator-wastage" type="number" inputMode="decimal" value={wastage} onChange={event => setWastage(event.target.value)} min={0} max={100}
+                className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
             </div>
           </div>
 
           <div>
-            <label className="text-sm text-muted-foreground">Number of Rooms</label>
-            <input type="number" value={rooms} onChange={e => setRooms(e.target.value)} min={1} placeholder="1"
-              className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
-          </div>
-
-          <div>
-            <label className="text-sm text-muted-foreground">Select Marble (optional)</label>
+            <label htmlFor="calculator-product" className="text-sm text-muted-foreground">Select Marble</label>
             <Select value={productId} onValueChange={setProductId}>
-              <SelectTrigger className="mt-1 bg-secondary"><SelectValue placeholder="Choose marble" /></SelectTrigger>
+              <SelectTrigger id="calculator-product" aria-label="Select marble for estimate" className="mt-1 bg-secondary"><SelectValue placeholder="Choose marble" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">No marble selected</SelectItem>
-                {products.map(p => (
-                  <SelectItem key={p.id} value={p.id}>{p.name} - Rs.{Number(p.price_per_sqft)}/sqft</SelectItem>
+                <SelectItem value="none">Choose a marble</SelectItem>
+                {products.map(product => (
+                  <SelectItem key={product.id} value={product.id}>
+                    {product.name} — {Number(product.price_per_sqft) > 0 ? `Rs. ${Number(product.price_per_sqft).toLocaleString()}/sqft` : "Rate ke liye rabta karein"}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          {/* Results */}
-          <div className="bg-secondary rounded-lg p-4 space-y-3">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Total Area</span>
-              <span className="text-foreground font-bold text-lg">{area.toLocaleString()} sqft</span>
-            </div>
-            {selectedProduct && area > 0 && (
-              <>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Price/sqft</span>
-                  <span className="text-foreground">Rs. {Number(selectedProduct.price_per_sqft).toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between border-t border-border pt-2">
-                  <span className="text-foreground font-semibold">Estimated Cost</span>
-                  <span className="text-primary font-bold text-xl">Rs. {cost.toLocaleString()}</span>
-                </div>
-              </>
+          <section aria-label="Material estimate" className="space-y-3 rounded-lg bg-secondary p-4">
+            <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Base area</span><span className="font-medium text-foreground">{formatNumber(estimate.baseArea)} sqft</span></div>
+            <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Wastage ({formatNumber(estimate.wastagePercent)}%)</span><span className="font-medium text-foreground">{formatNumber(estimate.wastageArea)} sqft</span></div>
+            <div className="flex items-center justify-between gap-3 border-t border-border pt-3"><span className="text-muted-foreground">Total required area</span><span className="text-lg font-bold text-foreground">{formatNumber(estimate.totalArea)} sqft</span></div>
+            {selectedProduct && (
+              <div className="flex items-center justify-between gap-3 border-t border-border pt-3"><span className="text-muted-foreground">Rate</span><span className="text-right text-foreground">{estimate.rate === null ? "Rate ke liye rabta karein" : `Rs. ${formatNumber(estimate.rate)}/sqft`}</span></div>
             )}
-          </div>
+            <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+              <span className="font-semibold text-foreground">Estimated material cost</span>
+              <span className="text-right font-bold text-primary">
+                {estimate.materialCost !== null ? `Rs. ${formatNumber(estimate.materialCost)}` : selectedProduct ? "Confirm on WhatsApp" : "Select a marble"}
+              </span>
+            </div>
+          </section>
 
-          <p className="text-[11px] text-muted-foreground text-center">⚠️ Approximate estimate. Final price may vary based on marble availability and cutting.</p>
+          {canSend ? (
+            <Button asChild className="w-full gap-2 gold-gradient text-primary-foreground">
+              <a href={estimateUrl} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" />{estimate.rate === null ? "Request estimate on WhatsApp" : "Send estimate on WhatsApp"}</a>
+            </Button>
+          ) : (
+            <Button disabled className="w-full gap-2"><MessageCircle className="h-4 w-4" />Send estimate on WhatsApp</Button>
+          )}
+
+          <p className="text-center text-[11px] leading-relaxed text-muted-foreground">This is a material estimate only. Final rate and delivery are confirmed on WhatsApp.</p>
         </div>
-      </div>
+      </main>
+      <Footer />
       <BottomNav />
     </div>
   );

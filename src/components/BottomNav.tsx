@@ -16,12 +16,12 @@ const BottomNav = () => {
   const cartCount = getItemCount();
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border md:hidden">
+    <nav aria-label="Customer navigation" className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border md:hidden">
       <div className="flex items-center justify-around h-16">
         {tabs.map(({ path, icon: Icon, label }) => {
           const active = path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
           return (
-            <Link key={path} to={path} className="flex flex-col items-center gap-0.5 relative group">
+            <Link key={path} to={path} aria-current={active ? "page" : undefined} className="flex flex-col items-center gap-0.5 relative group">
               <div className="relative">
                 <Icon className={`w-5 h-5 transition-colors ${active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} />
                 {label === "Cart" && cartCount > 0 && (

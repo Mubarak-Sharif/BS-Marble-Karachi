@@ -22,7 +22,7 @@ const ProductCard = ({ product }: { product: DbProduct }) => {
   return (
     <Link to={`/product/${product.id}`} className="group block">
       <div className="bg-card border border-border rounded-xl overflow-hidden hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
           <FallbackImage
             src={imgSrc}
             alt={product.name}

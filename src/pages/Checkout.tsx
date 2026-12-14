@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import Footer from "@/components/Footer";
 import { useCart } from "@/contexts/CartContext";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -128,7 +129,8 @@ const Checkout = () => {
             <Button onClick={() => navigate("/orders")} className="gold-gradient text-primary-foreground">View Orders</Button>
           </div>
         </div>
-        <BottomNav />
+        <Footer />
+      <BottomNav />
       </div>
     );
   }
@@ -206,6 +208,7 @@ const Checkout = () => {
           </div>
         </form>
       </div>
+      <Footer />
       <BottomNav />
     </div>
   );

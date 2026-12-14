@@ -3,15 +3,19 @@ import { Search, MessageCircle, Sparkles, Calculator, ShoppingBag, ClipboardList
 import { useState } from "react";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import Footer from "@/components/Footer";
+import HomeTrustSections from "@/components/HomeTrustSections";
 import ProductCard from "@/components/ProductCard";
 import CategoryCard from "@/components/CategoryCard";
 import { useData } from "@/contexts/DataContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import heroImage from "@/assets/marbles/hero-marble.jpg";
 import { getFeaturedProducts } from "@/lib/product-presentation";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
+  useDocumentTitle("BS Marble Karachi | Marble & Granite Across Pakistan");
   const navigate = useNavigate();
   const { products, categories, settings, loading, error } = useData();
   const featured = getFeaturedProducts(products);
@@ -109,6 +113,8 @@ const Home = () => {
         </div>
       </section>
 
+      <HomeTrustSections />
+
       {/* Quick links */}
       <section className="px-4 py-8">
         <div className="container mx-auto">
@@ -132,17 +138,11 @@ const Home = () => {
         </div>
       </section>
 
-      <footer className="bg-card border-t border-border py-8 px-4">
-        <div className="container mx-auto text-center space-y-2">
-          <p className="font-heading text-xl font-bold gold-text">{settings?.org_name || "BS Marble Karachi"}</p>
-          <p className="text-sm text-muted-foreground">Buy Premium Quality Marble at Affordable Prices</p>
-          <p className="text-[11px] text-muted-foreground/60">BS Marble Karachi, Premium marble delivered across Pakistan, WhatsApp 0340-5169129</p>
-        </div>
-      </footer>
+      <Footer />
 
       {whatsapp && (
-        <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener"
-          className="fixed bottom-20 md:bottom-6 right-4 z-40 w-14 h-14 rounded-full bg-green-500 flex items-center justify-center shadow-xl shadow-green-500/30 hover:bg-green-600 hover:scale-110 transition-all duration-300">
+        <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Contact BS Marble Karachi on WhatsApp"
+          className="fixed bottom-24 md:bottom-6 right-4 z-40 w-14 h-14 rounded-full bg-green-500 flex items-center justify-center shadow-xl shadow-green-500/30 hover:bg-green-600 hover:scale-110 transition-all duration-300">
           <MessageCircle className="w-6 h-6 text-white" />
         </a>
       )}

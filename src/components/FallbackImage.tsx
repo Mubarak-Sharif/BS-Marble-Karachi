@@ -22,6 +22,7 @@ const FallbackImage = ({ src, alt, fallback = "/placeholder.svg", className, ...
       className={className}
       onError={handleError}
       loading="lazy"
+      decoding="async"
       {...props}
     />
   );

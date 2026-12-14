@@ -1,52 +1,42 @@
 import { Link } from "react-router-dom";
-import { Home, Mail, Phone, MapPin } from "lucide-react";
+import { MessageCircle } from "lucide-react";
+import { useData } from "@/contexts/DataContext";
+import { BUSINESS_WHATSAPP_NUMBER } from "@/lib/product-presentation";
 
 const Footer = () => {
+  const { settings } = useData();
+  const whatsapp = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
+
   return (
-    <footer className="bg-foreground text-background/80 py-16">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-md bg-primary flex items-center justify-center">
-                <Home className="w-4 h-4 text-primary-foreground" />
-              </div>
-              <span className="font-heading text-xl font-bold text-background">Real Estatify</span>
-            </div>
-            <p className="text-sm text-background/60">Your trusted partner in finding the perfect property. Verified listings, transparent deals.</p>
-          </div>
-
-          <div>
-            <h4 className="font-heading font-semibold text-background mb-4">Quick Links</h4>
-            <div className="space-y-2 text-sm">
-              <Link to="/" className="block hover:text-primary transition-colors">Home</Link>
-              <Link to="/properties" className="block hover:text-primary transition-colors">Properties</Link>
-              <Link to="/properties?type=sale" className="block hover:text-primary transition-colors">Buy</Link>
-              <Link to="/properties?type=rent" className="block hover:text-primary transition-colors">Rent</Link>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="font-heading font-semibold text-background mb-4">Property Types</h4>
-            <div className="space-y-2 text-sm">
-              {["Houses", "Apartments", "Villas", "Commercial", "Penthouses"].map((t) => (
-                <Link key={t} to="/properties" className="block hover:text-primary transition-colors">{t}</Link>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h4 className="font-heading font-semibold text-background mb-4">Contact Us</h4>
-            <div className="space-y-3 text-sm">
-              <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /> 123 Real Estate Ave, NY</p>
-              <p className="flex items-center gap-2"><Phone className="w-4 h-4 text-primary" /> +1 (555) 123-4567</p>
-              <p className="flex items-center gap-2"><Mail className="w-4 h-4 text-primary" /> info@realestatify.com</p>
-            </div>
-          </div>
+    <footer className="border-t border-border bg-card px-4 py-10">
+      <div className="container mx-auto grid gap-8 md:grid-cols-3 md:items-start">
+        <div className="space-y-2">
+          <p className="font-heading text-2xl font-bold gold-text">BS Marble Karachi</p>
+          <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">Premium marble delivered across Pakistan</p>
         </div>
 
-        <div className="border-t border-background/10 mt-10 pt-6 text-center text-sm text-background/40">
-          © 2026 Real Estatify. All rights reserved.
+        <nav aria-label="Footer navigation">
+          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">Explore</h2>
+          <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground md:grid-cols-1">
+            <Link to="/" className="transition-colors hover:text-primary">Home</Link>
+            <Link to="/products" className="transition-colors hover:text-primary">Products</Link>
+            <Link to="/categories" className="transition-colors hover:text-primary">Categories</Link>
+            <Link to="/calculator" className="transition-colors hover:text-primary">Calculator</Link>
+          </div>
+        </nav>
+
+        <div>
+          <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">Need help?</h2>
+          <a
+            href={`https://wa.me/${whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            Chat on WhatsApp
+          </a>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Ask about rates, quantities and delivery before placing your order.</p>
         </div>
       </div>
     </footer>
