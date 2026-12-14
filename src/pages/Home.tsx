@@ -40,7 +40,7 @@ const Home = () => {
             <span className="text-foreground">at Affordable Prices</span>
           </h1>
           <p className="text-muted-foreground text-sm md:text-base max-w-lg mx-auto">
-            Granite, Ziarat White, Onyx & more — delivered across Pakistan
+            Granite, Ziarat White, Onyx & more delivered across Pakistan
           </p>
           <form onSubmit={handleSearch} className="flex gap-2 max-w-md mx-auto mt-6">
             <div className="relative flex-1">
