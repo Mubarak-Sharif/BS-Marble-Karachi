@@ -122,18 +122,6 @@ cd BS-Marble-Karachi
 npm install
 npm run dev
 ```
-
-Create a `.env` file with your own Supabase project values.
-
-```env
-VITE_SUPABASE_URL=your_supabase_url
-VITE_SUPABASE_PROJECT_ID=your_supabase_project_id
-VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
-```
-
-> [!CAUTION]
-> Never commit your `.env` file.
-
 ---
 
 ## Live Links
@@ -142,7 +130,6 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 |:--|:--|
 | **Website** | [bsmarble.netlify.app](https://bsmarble.netlify.app/) |
 | **Lovable preview** | [homebase-finder-pro.lovable.app](https://homebase-finder-pro.lovable.app) |
-| **Railway deployment** | [homebase-finder-pro-production.up.railway.app](https://homebase-finder-pro-production.up.railway.app/) |
 
 ---
 
