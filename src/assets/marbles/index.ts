@@ -29,6 +29,43 @@ import makhiDanaVerona from "./makhi-dana-verona.jpg";
 import crystalPlainVerona from "./crystal-plain-verona.jpg";
 import fishGrey from "./fish-grey.jpg";
 
+// Premium marble images (Dec 14, rate ke liye rabta karein)
+import pandaWhite from "./panda-white.jpg";
+import novaKalkatta from "./nova-kalkatta.jpg";
+import roxneYellow from "./roxne-yellow.jpg";
+import fishBellyWhite from "./fish-belly-white.jpg";
+import oldMilkWhite from "./old-milk-white.jpg";
+import dregonWhite from "./dregon-white.jpg";
+import antikCream from "./antik-cream.jpg";
+import panoramaGold from "./panorama-gold.jpg";
+import butterflyGreen from "./butterfly-green.jpg";
+import lecicBlue from "./lecic-blue.jpg";
+import desertBrown from "./desert-brown.jpg";
+import roziPink from "./rozi-pink.jpg";
+import antikBlack from "./antik-black.jpg";
+import margallaGrey from "./margalla-grey.jpg";
+import jemRed from "./jem-red.jpg";
+import robiRed from "./robi-red.jpg";
+import jibrandGrey from "./jibrand-grey.jpg";
+import chandniWhite from "./chandni-white.jpg";
+import brazilJibrand from "./brazil-jibrand.jpg";
+import tenBrown from "./ten-brown.jpg";
+import amradorScuro from "./amrador-scuro.jpg";
+import antikBlue from "./antik-blue.jpg";
+import antikKarara from "./antik-karara.jpg";
+import kararaWhite from "./karara-white.jpg";
+import crystalGrey from "./crystal-grey.jpg";
+import tharBrown from "./thar-brown.jpg";
+import sulaimanBrown from "./sulaiman-brown.jpg";
+import gulfCrystal from "./gulf-crystal.jpg";
+import cherryBrown from "./cherry-brown.jpg";
+import blackGalaxyPremium from "./black-galaxy-premium.jpg";
+import neroAqrium from "./nero-aqrium.jpg";
+import baltikBrown from "./baltik-brown.jpg";
+import newEmredBlue from "./new-emred-blue.jpg";
+import bluePearl from "./blue-pearl.jpg";
+import emeraldPearl from "./emerald-pearl.jpg";
+
 // Category images
 import italianMarbleCat from "./italian-marble-cat.jpg";
 import pakistaniMarbleCat from "./pakistani-marble-cat.jpg";
@@ -66,6 +103,41 @@ export const productImageMap: Record<string, string> = {
   "Makhi Dana Verona": makhiDanaVerona,
   "Crystal Plain Verona": crystalPlainVerona,
   "Fish Grey": fishGrey,
+  "Panda White": pandaWhite,
+  "Nova Kalkatta": novaKalkatta,
+  "Roxne Yellow": roxneYellow,
+  "Fish Belly White": fishBellyWhite,
+  "Old Milk White": oldMilkWhite,
+  "Dregon White": dregonWhite,
+  "Antik Cream": antikCream,
+  "Panorama Gold": panoramaGold,
+  "Butterfly Green": butterflyGreen,
+  "Lecic Blue": lecicBlue,
+  "Desert Brown": desertBrown,
+  "Rozi Pink": roziPink,
+  "Antik Black": antikBlack,
+  "Margalla Grey": margallaGrey,
+  "Jem Red": jemRed,
+  "Robi Red": robiRed,
+  "Jibrand Grey": jibrandGrey,
+  "Chandni White": chandniWhite,
+  "Brazil Jibrand": brazilJibrand,
+  "Ten Brown": tenBrown,
+  "Amrador Scuro": amradorScuro,
+  "Antik Blue": antikBlue,
+  "Antik Karara": antikKarara,
+  "Karara White": kararaWhite,
+  "Crystal Grey": crystalGrey,
+  "Thar Brown": tharBrown,
+  "Sulaiman Brown": sulaimanBrown,
+  "Gulf Crystal": gulfCrystal,
+  "Cherry Brown": cherryBrown,
+  "Black Galaxy Premium": blackGalaxyPremium,
+  "Nero Aqrium": neroAqrium,
+  "Baltik Brown": baltikBrown,
+  "New Emred Blue": newEmredBlue,
+  "Blue Pearl": bluePearl,
+  "Emerald Pearl": emeraldPearl,
 };
 
 export const categoryImageMap: Record<string, string> = {
@@ -79,4 +151,5 @@ export const categoryImageMap: Record<string, string> = {
   "Tavera Marble": lightTavera,
   "Verona Marble": crystalPlainVerona,
   "Fancy Marble": greenFancy,
+  "Premium Marble": panoramaGold,
 };
