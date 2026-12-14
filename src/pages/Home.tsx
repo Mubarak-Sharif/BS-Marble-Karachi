@@ -73,7 +73,7 @@ const Home = () => {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {activeCategories.slice(0, 5).map((cat, i) => (
+              {activeCategories.map((cat, i) => (
                 <div key={cat.id} className="animate-fade-in" style={{ animationDelay: `${i * 80}ms` }}>
                   <CategoryCard category={cat} />
                 </div>
