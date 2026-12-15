@@ -168,7 +168,7 @@ const ProductDetail = () => {
             )}
 
             <Button asChild variant="outline" className="w-full gap-2 border-green-500/30 text-green-400 hover:bg-green-500/10">
-              <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft, isPremiumEnquiry ? enquiryArea : undefined)} target="_blank" rel="noopener noreferrer">
+              <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft, isPremiumEnquiry ? enquiryArea : qty)} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="h-4 w-4" /> {isPremiumEnquiry ? "Rate ke liye WhatsApp karein" : "Order on WhatsApp"}
               </a>
             </Button>
