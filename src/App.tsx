@@ -8,6 +8,7 @@ import { CartProvider } from "@/contexts/CartContext";
 import { OrderProvider } from "@/contexts/OrderContext";
 import { DataProvider } from "@/contexts/DataContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import ScrollToTop from "@/components/ScrollToTop";
 
 import Welcome from "./pages/Welcome";
 import Login from "./pages/Login";
@@ -41,6 +42,7 @@ const App = () => (
           <CartProvider>
             <OrderProvider>
               <BrowserRouter>
+                <ScrollToTop />
                 <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>}>
                 <Routes>
                   <Route path="/welcome" element={<Welcome />} />
