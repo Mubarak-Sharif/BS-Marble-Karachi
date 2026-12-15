@@ -96,6 +96,8 @@
   @media (max-width: 767px) {
     .with-contact-bar { padding-bottom: 0; }
     .with-contact-bar footer { padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
+    /* Footer already carries BottomNav clearance; page wrappers must not add pb-20 again. */
+    div.min-h-screen.pb-20:has(footer) { padding-bottom: 0; }
   }
   .stone-loading, .image-placeholder {
     background: linear-gradient(110deg, hsl(var(--secondary)) 40%, hsl(var(--primary) / .14) 50%, hsl(var(--muted)) 60%);
