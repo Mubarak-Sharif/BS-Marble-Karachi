@@ -96,8 +96,17 @@
   @media (max-width: 767px) {
     .with-contact-bar { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
   }
-  .stone-loading { background: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / .12), hsl(var(--muted))); }
+  .stone-loading, .image-placeholder {
+    background: linear-gradient(110deg, hsl(var(--secondary)) 40%, hsl(var(--primary) / .14) 50%, hsl(var(--muted)) 60%);
+    background-size: 200% 100%;
+    animation: stone-shimmer 1.6s ease-in-out infinite;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes stone-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
 }

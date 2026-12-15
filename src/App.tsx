@@ -42,30 +42,38 @@ const App = () => (
           <CartProvider>
             <OrderProvider>
               <BrowserRouter>
+                <a
+                  href="#main-content"
+                  className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+                >
+                  Skip to main content
+                </a>
                 <ScrollToTop />
-                <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>}>
-                <Routes>
-                  <Route path="/welcome" element={<Welcome />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/register" element={<Register />} />
-                  <Route path="/" element={<Home />} />
-                  <Route path="/categories" element={<Categories />} />
-                  <Route path="/products" element={<Products />} />
-                  <Route path="/product/:id" element={<ProductDetail />} />
-                  <Route path="/cart" element={<Cart />} />
-                  <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
-                  <Route path="/orders" element={<MyOrders />} />
-                  <Route path="/profile" element={<Profile />} />
-                  <Route path="/calculator" element={<Calculator />} />
-                  <Route path="/admin" element={<ProtectedRoute roles={["ADMIN", "USER"]}><AdminDashboard /></ProtectedRoute>} />
-                  <Route path="/admin/products" element={<ProtectedRoute roles={["ADMIN"]}><AdminProducts /></ProtectedRoute>} />
-                  <Route path="/admin/categories" element={<ProtectedRoute roles={["ADMIN"]}><AdminCategories /></ProtectedRoute>} />
-                  <Route path="/admin/orders" element={<ProtectedRoute roles={["ADMIN", "USER"]}><AdminOrders /></ProtectedRoute>} />
-                  <Route path="/admin/users" element={<ProtectedRoute roles={["ADMIN"]}><AdminUsers /></ProtectedRoute>} />
-                  <Route path="/admin/settings" element={<ProtectedRoute roles={["ADMIN"]}><AdminSettings /></ProtectedRoute>} />
-                  <Route path="/admin/notifications" element={<ProtectedRoute roles={["ADMIN"]}><AdminNotifications /></ProtectedRoute>} />
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
+                <Suspense fallback={<div className="min-h-screen flex items-center justify-center" role="status" aria-label="Loading page"><div className="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-hidden="true" /></div>}>
+                  <div id="main-content" tabIndex={-1} className="outline-none">
+                    <Routes>
+                      <Route path="/welcome" element={<Welcome />} />
+                      <Route path="/login" element={<Login />} />
+                      <Route path="/register" element={<Register />} />
+                      <Route path="/" element={<Home />} />
+                      <Route path="/categories" element={<Categories />} />
+                      <Route path="/products" element={<Products />} />
+                      <Route path="/product/:id" element={<ProductDetail />} />
+                      <Route path="/cart" element={<Cart />} />
+                      <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+                      <Route path="/orders" element={<MyOrders />} />
+                      <Route path="/profile" element={<Profile />} />
+                      <Route path="/calculator" element={<Calculator />} />
+                      <Route path="/admin" element={<ProtectedRoute roles={["ADMIN", "USER"]}><AdminDashboard /></ProtectedRoute>} />
+                      <Route path="/admin/products" element={<ProtectedRoute roles={["ADMIN"]}><AdminProducts /></ProtectedRoute>} />
+                      <Route path="/admin/categories" element={<ProtectedRoute roles={["ADMIN"]}><AdminCategories /></ProtectedRoute>} />
+                      <Route path="/admin/orders" element={<ProtectedRoute roles={["ADMIN", "USER"]}><AdminOrders /></ProtectedRoute>} />
+                      <Route path="/admin/users" element={<ProtectedRoute roles={["ADMIN"]}><AdminUsers /></ProtectedRoute>} />
+                      <Route path="/admin/settings" element={<ProtectedRoute roles={["ADMIN"]}><AdminSettings /></ProtectedRoute>} />
+                      <Route path="/admin/notifications" element={<ProtectedRoute roles={["ADMIN"]}><AdminNotifications /></ProtectedRoute>} />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </div>
                 </Suspense>
               </BrowserRouter>
             </OrderProvider>
