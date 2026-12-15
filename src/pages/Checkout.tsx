@@ -13,6 +13,7 @@ import { CheckCircle, MessageCircle, Loader2, Copy, CreditCard } from "lucide-re
 import { generateOrderNumber } from "@/lib/supabase-api";
 import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { BUSINESS_WHATSAPP_NUMBER } from "@/lib/product-presentation";
 
 const areas = ["Gulshan-e-Iqbal", "DHA", "Clifton", "North Nazimabad", "Korangi", "Malir", "Saddar", "PECHS", "Gulistan-e-Jauhar", "Other"];
 
@@ -59,7 +60,6 @@ const Checkout = () => {
   const { addOrder } = useOrders();
   const navigate = useNavigate();
   const { toast } = useToast();
-
   const [name, setName] = useState(profile?.full_name || "");
   const [phone, setPhone] = useState(profile?.phone || "");
   const [whatsapp, setWhatsapp] = useState(profile?.phone || "");
@@ -69,14 +69,11 @@ const Checkout = () => {
   const [notes, setNotes] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
   const items = cart.map(ci => {
     const product = products.find(p => p.id === ci.productId);
     return product ? { productId: ci.productId, quantity: ci.quantity, price: Number(product.price_per_sqft), name: product.name } : null;
   }).filter(Boolean) as { productId: string; quantity: number; price: number; name: string }[];
-
   const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
@@ -110,10 +107,9 @@ const Checkout = () => {
       setSubmitting(false);
     }
   };
-
   if (orderNumber) {
     const summary = `*BS Marble Karachi - Order*\nOrder: ${orderNumber}\n${items.map(i => `• ${i.name} (${i.quantity} sqft)`).join("\n")}\nTotal: Rs. ${total.toLocaleString()}`;
-    const wa = settings?.whatsapp_number || "";
+    const wa = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
     return (
       <div className="min-h-screen bg-background pb-20 md:pb-0">
         <TopBar />
@@ -136,7 +132,6 @@ const Checkout = () => {
       </div>
     );
   }
-
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       <TopBar />
@@ -187,7 +182,6 @@ const Checkout = () => {
                 className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 resize-none" />
             </div>
           </div>
-
           <div className="space-y-5 h-fit lg:sticky lg:top-20">
           <PaymentDetails />
           <div className="bg-card border border-border rounded-lg p-6 space-y-4">

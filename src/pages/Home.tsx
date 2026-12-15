@@ -10,7 +10,7 @@ import CategoryCard from "@/components/CategoryCard";
 import { useData } from "@/contexts/DataContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import heroImage from "@/assets/marbles/hero-marble.jpg";
-import { getFeaturedProducts } from "@/lib/product-presentation";
+import { BUSINESS_WHATSAPP_NUMBER, getFeaturedProducts } from "@/lib/product-presentation";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const Home = () => {
@@ -20,7 +20,7 @@ const Home = () => {
   const { products, categories, settings, loading, error } = useData();
   const featured = getFeaturedProducts(products);
   const activeCategories = categories.filter(c => c.is_active);
-  const whatsapp = settings?.whatsapp_number || "";
+  const whatsapp = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
