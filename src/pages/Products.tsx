@@ -30,7 +30,7 @@ const Products = () => {
   const colors = useMemo(() => getFilterValueCounts(visibleProducts, "color"), [visibleProducts]);
   const usages = useMemo(() => getFilterValueCounts(visibleProducts, "usage"), [visibleProducts]);
   const selectedCategory = categories.find(category => category.id === categoryFilter);
-  const heading = selectedCategory?.name || "All Marble";
+  const heading = selectedCategory?.name || "All Products";
   useDocumentTitle(`${heading} | BS Marble Karachi`);
 
   const filtered = useMemo(() => {
@@ -59,6 +59,7 @@ const Products = () => {
     setPricedOnly(false);
     setQuery("");
   };
+
   const hasFilters = categoryFilter !== "all" || colorFilter !== "all" || usageFilter !== "all" || pricedOnly || query;
 
   return (
@@ -67,9 +68,7 @@ const Products = () => {
       <main className="container mx-auto px-4 py-6">
         <h1 className="mb-2 font-heading text-3xl font-bold text-foreground">{heading}</h1>
         <p className="mb-6 text-sm text-muted-foreground">Browse and filter our complete collection</p>
-
         {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
-
         <div className="mb-6 space-y-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -121,14 +120,13 @@ const Products = () => {
             {hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1 text-xs text-muted-foreground"><X className="h-3 w-3" />Clear</Button>}
           </div>
         </div>
-
         {loading ? (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
             {Array.from({ length: 8 }).map((_, index) => <Skeleton key={index} className="aspect-[4/3] rounded-lg" />)}
           </div>
         ) : (
           <>
-            <p className="mb-4 text-xs text-muted-foreground" aria-live="polite">{filtered.length} products found</p>
+            <p className="mb-4 text-xs text-muted-foreground" aria-live="polite">{filtered.length} {filtered.length === 1 ? "product" : "products"} found</p>
             {filtered.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                 {filtered.map(product => <ProductCard key={product.id} product={product} />)}

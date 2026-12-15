@@ -4,6 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { productImageMap } from "@/assets/marbles";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, AlertCircle, Loader2, MessageCircle } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -34,12 +36,28 @@ const Login = () => {
     }
   };
 
+  const handleForgotPassword = async () => {
+    if (!email.trim()) {
+      toast.error("Please enter your email first.");
+      return;
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: window.location.origin + "/login",
+    });
+    if (error) {
+      toast.error("Could not send password reset email. Please try again.");
+    } else {
+      toast.success("Password reset email sent. Please check your inbox.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background relative flex items-center justify-center p-4 sm:p-6">
       <div className="absolute inset-0 bg-cover bg-center opacity-[0.15]" style={{ backgroundImage: `url(${productImageMap["Black & Gold"]})` }} aria-hidden="true" />
       <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" aria-hidden="true" />
       <div className="relative w-full max-w-md space-y-6 animate-fade-in rounded-2xl border border-primary/20 bg-card/95 p-6 sm:p-8 shadow-2xl">
         <Link to="/" className="block text-center text-xs uppercase tracking-[0.2em] text-primary">BS Marble Karachi</Link>
+
         <div className="text-center space-y-1">
           <h1 className="font-heading text-3xl font-bold gold-text">Welcome Back</h1>
           <p className="text-sm text-muted-foreground">Login to BS Marble Karachi</p>
@@ -59,6 +77,7 @@ const Login = () => {
               className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/30"
               placeholder="your@email.com" />
           </div>
+
           <div>
             <label htmlFor="password" className="text-sm text-muted-foreground">Password</label>
             <div className="relative mt-1">
@@ -69,6 +88,12 @@ const Login = () => {
                 {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+          </div>
+
+          <div className="text-right">
+            <button type="button" onClick={handleForgotPassword} className="text-sm text-primary hover:underline">
+              Forgot password?
+            </button>
           </div>
 
           {error && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
