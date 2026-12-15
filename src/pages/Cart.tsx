@@ -4,12 +4,17 @@ import { Button } from "@/components/ui/button";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
 import ProductCard from "@/components/ProductCard";
+import FallbackImage from "@/components/FallbackImage";
 import Footer from "@/components/Footer";
 import { useCart } from "@/contexts/CartContext";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { productImageMap } from "@/assets/marbles";
 import { BUSINESS_WHATSAPP_NUMBER, getFeaturedProducts } from "@/lib/product-presentation";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+
+const isHiddenDuplicate = (name: string, price: number) =>
+  name.toLowerCase() === "ziarat white" && price === 250;
 
 const Cart = () => {
   const { cart, removeFromCart, updateQuantity } = useCart();
@@ -20,10 +25,22 @@ const Cart = () => {
   const items = cart.map(cartItem => {
     const product = products.find(item => item.id === cartItem.productId);
     return product ? { ...cartItem, product } : null;
-  }).filter(item => item !== null && Number(item.product.price_per_sqft) > 0) as { productId: string; quantity: number; product: typeof products[0] }[];
+  }).filter(item => item !== null && Number(item.product.price_per_sqft) > 0 && !isHiddenDuplicate(item.product.name, Number(item.product.price_per_sqft))) as { productId: string; quantity: number; product: typeof products[0] }[];
 
   const subtotal = items.reduce((sum, item) => sum + Number(item.product.price_per_sqft) * item.quantity, 0);
   const whatsapp = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
+
+  // Quantity is whole sqft only: ignore empty/NaN/decimal input, never below 1.
+  const setQuantity = (productId: string, raw: number) => {
+    if (!Number.isFinite(raw)) return;
+    updateQuantity(productId, Math.max(1, Math.round(raw)));
+  };
+
+  const featuredPriced = getFeaturedProducts(products.filter(p =>
+    Number(p.price_per_sqft) > 0 &&
+    p.stock_status !== "OUT_OF_STOCK" &&
+    !isHiddenDuplicate(p.name, Number(p.price_per_sqft))
+  ));
 
   if (items.length === 0) return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
@@ -32,13 +49,18 @@ const Cart = () => {
         <ShoppingCart className="mb-4 h-16 w-16 text-muted-foreground" />
         <h1 className="mb-2 font-heading text-2xl font-bold text-foreground">Your Cart is Empty</h1>
         <p className="mb-6 text-sm text-muted-foreground">Explore our collection and add priced marble by required sqft.</p>
-        <Link to="/products"><Button className="gold-gradient text-primary-foreground">Browse Marble</Button></Link>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link to="/products"><Button className="gold-gradient text-primary-foreground">Browse Marble</Button></Link>
+          <Link to="/calculator"><Button variant="outline" className="border-border">Estimate with Calculator</Button></Link>
+        </div>
         <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted-foreground">Delivery is available across Pakistan. Charges and timing are confirmed by city and quantity. <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Get WhatsApp help</a>.</p>
       </main>
-      <section aria-label="Featured priced marble" className="container mx-auto px-4 pb-10">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-heading text-2xl font-semibold">Start with a featured marble</h2><Link to="/calculator" className="inline-flex min-h-11 items-center text-sm text-primary">Estimate with the calculator →</Link></div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">{getFeaturedProducts(products.filter(p => Number(p.price_per_sqft) > 0)).map(p => <ProductCard key={p.id} product={p} />)}</div>
-      </section>
+      {featuredPriced.length > 0 && (
+        <section aria-label="Featured priced marble" className="container mx-auto px-4 pb-10">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-heading text-2xl font-semibold">Start with a featured marble</h2><Link to="/calculator" className="inline-flex min-h-11 items-center text-sm text-primary">Estimate with the calculator →</Link></div>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">{featuredPriced.map(p => <ProductCard key={p.id} product={p} />)}</div>
+        </section>
+      )}
       <Footer />
       <BottomNav />
     </div>
@@ -52,19 +74,19 @@ const Cart = () => {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="space-y-3 lg:col-span-2">
             {items.map(item => {
-              const imgSrc = item.product.primary_image_url || item.product.gallery_image_urls?.[0] || "/placeholder.svg";
+              const imgSrc = productImageMap[item.product.name] || item.product.primary_image_url || item.product.gallery_image_urls?.[0] || "/placeholder.svg";
               const price = Number(item.product.price_per_sqft);
               return (
                 <div key={item.productId} className="flex gap-4 rounded-lg border border-border bg-card p-4">
-                  <img src={imgSrc} alt={item.product.name} loading="lazy" decoding="async" className="h-20 w-20 rounded-md bg-secondary object-cover" />
+                  <FallbackImage src={imgSrc} alt={item.product.name} className="h-20 w-20 shrink-0 overflow-hidden rounded-md bg-secondary" />
                   <div className="min-w-0 flex-1">
                     <h2 className="truncate font-heading text-lg font-semibold text-foreground">{item.product.name}</h2>
                     <p className="text-sm text-primary">Rs. {price.toLocaleString()}/sqft</p>
                     <div className="mt-2 flex items-center gap-2">
-                      <button type="button" aria-label={`Decrease ${item.product.name} quantity`} onClick={() => updateQuantity(item.productId, item.quantity - 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Minus className="h-3 w-3" /></button>
-                      <input type="number" aria-label={`${item.product.name} quantity in sqft`} value={item.quantity} onChange={event => updateQuantity(item.productId, Number(event.target.value))} min={1}
+                      <button type="button" aria-label={`Decrease ${item.product.name} quantity`} onClick={() => setQuantity(item.productId, item.quantity - 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Minus className="h-3 w-3" /></button>
+                      <input type="number" inputMode="numeric" step={1} aria-label={`${item.product.name} quantity in sqft`} value={item.quantity} onChange={event => setQuantity(item.productId, Number(event.target.value))} min={1}
                         className="w-16 rounded border border-border bg-secondary px-2 py-1 text-center text-sm text-foreground outline-none" />
-                      <button type="button" aria-label={`Increase ${item.product.name} quantity`} onClick={() => updateQuantity(item.productId, item.quantity + 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Plus className="h-3 w-3" /></button>
+                      <button type="button" aria-label={`Increase ${item.product.name} quantity`} onClick={() => setQuantity(item.productId, item.quantity + 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Plus className="h-3 w-3" /></button>
                       <span className="text-xs text-muted-foreground">sqft</span>
                     </div>
                   </div>

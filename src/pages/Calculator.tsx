@@ -28,7 +28,10 @@ const Calculator = () => {
   });
 
   const [length, setLength] = useState("");
+  const [lengthInches, setLengthInches] = useState("");
   const [width, setWidth] = useState("");
+  const [widthInches, setWidthInches] = useState("");
+  const [productSearch, setProductSearch] = useState("");
   const [rooms, setRooms] = useState("1");
   const [wastage, setWastage] = useState("10");
   const [productId, setProductId] = useState(requestedProductId || "none");
@@ -44,21 +47,37 @@ const Calculator = () => {
   }, [requestedProductId, products]);
 
   const selectedProduct = visibleProducts.find(product => product.id === productId);
+  const lengthInchesNumber = lengthInches.trim() === "" ? 0 : Number(lengthInches);
+  const widthInchesNumber = widthInches.trim() === "" ? 0 : Number(widthInches);
+  const inchesInvalid =
+    !Number.isFinite(lengthInchesNumber) || lengthInchesNumber < 0 || lengthInchesNumber >= 12 ||
+    !Number.isFinite(widthInchesNumber) || widthInchesNumber < 0 || widthInchesNumber >= 12;
+  const totalLengthFt = (Number(length) || 0) + (inchesInvalid ? 0 : lengthInchesNumber / 12);
+  const totalWidthFt = (Number(width) || 0) + (inchesInvalid ? 0 : widthInchesNumber / 12);
+  const dimensionsInvalid = totalLengthFt <= 0 || totalWidthFt <= 0;
+  const wastageNumber = Number(wastage);
+  const wastageInvalid = wastage.trim() === "" || !Number.isFinite(wastageNumber) || wastageNumber < 0 || wastageNumber > 100;
+  const searchableProducts = sortedProducts.filter(product =>
+    product.name.toLowerCase().includes(productSearch.trim().toLowerCase()),
+  );
+  const dropdownProducts = selectedProduct && !searchableProducts.some(product => product.id === selectedProduct.id)
+    ? [selectedProduct, ...searchableProducts]
+    : searchableProducts;
   const roomsNumber = Number(rooms);
   const roomsInvalid = rooms.trim() === "" || !Number.isInteger(roomsNumber) || roomsNumber < 1;
 
   const estimate = calculateMarbleEstimate({
-    length,
-    width,
+    length: totalLengthFt,
+    width: totalWidthFt,
     rooms,
     wastagePercent: wastage,
     pricePerSqft: selectedProduct?.price_per_sqft || 0,
   });
-  const canSend = Boolean(selectedProduct && estimate.baseArea > 0 && !roomsInvalid);
+  const canSend = Boolean(selectedProduct && estimate.baseArea > 0 && !roomsInvalid && !inchesInvalid && !wastageInvalid);
   const estimateUrl = selectedProduct ? getWhatsAppEstimateUrl({
     productName: selectedProduct.name,
-    length: Number(length) || 0,
-    width: Number(width) || 0,
+    length: totalLengthFt,
+    width: totalWidthFt,
     rooms: estimate.rooms,
     baseArea: estimate.baseArea,
     wastagePercent: estimate.wastagePercent,
@@ -81,15 +100,29 @@ const Calculator = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="calculator-length" className="text-sm text-muted-foreground">Length (ft)</label>
-              <input id="calculator-length" type="number" inputMode="decimal" value={length} onChange={event => setLength(event.target.value)} min={0} placeholder="e.g. 12"
-                className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              <div className="mt-1 flex gap-2">
+                <input id="calculator-length" type="number" inputMode="decimal" value={length} onChange={event => setLength(event.target.value)} min={0} placeholder="12" aria-label="Length in feet"
+                  className="w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                <input id="calculator-length-inches" type="number" inputMode="decimal" value={lengthInches} onChange={event => setLengthInches(event.target.value)} min={0} max={11} placeholder="in" aria-label="Extra length in inches, optional"
+                  className="w-20 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              </div>
             </div>
             <div>
               <label htmlFor="calculator-width" className="text-sm text-muted-foreground">Width (ft)</label>
-              <input id="calculator-width" type="number" inputMode="decimal" value={width} onChange={event => setWidth(event.target.value)} min={0} placeholder="e.g. 10"
-                className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              <div className="mt-1 flex gap-2">
+                <input id="calculator-width" type="number" inputMode="decimal" value={width} onChange={event => setWidth(event.target.value)} min={0} placeholder="10" aria-label="Width in feet"
+                  className="w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                <input id="calculator-width-inches" type="number" inputMode="decimal" value={widthInches} onChange={event => setWidthInches(event.target.value)} min={0} max={11} placeholder="in" aria-label="Extra width in inches, optional"
+                  className="w-20 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              </div>
             </div>
           </div>
+
+          <p className="-mt-2 text-xs text-muted-foreground">Inches optional hain, maslan 12 ft 6 in. Sirf feet bhi likh sakte hain.</p>
+          {inchesInvalid && <p role="alert" className="-mt-2 text-xs text-destructive">Inches 0 se 11 ke darmiyan likhein. 12 inches matlab 1 extra foot.</p>}
+          {dimensionsInvalid && (length || width || lengthInches || widthInches) && !inchesInvalid && (
+            <p role="alert" className="-mt-2 text-xs text-destructive">Length aur width dono zero se zyada likhein.</p>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -104,21 +137,27 @@ const Calculator = () => {
             <div>
               <label htmlFor="calculator-wastage" className="text-sm text-muted-foreground">Wastage (%)</label>
               <input id="calculator-wastage" type="number" inputMode="decimal" value={wastage} onChange={event => setWastage(event.target.value)} min={0} max={100}
+                aria-invalid={wastageInvalid} aria-describedby={wastageInvalid ? "calculator-wastage-error" : undefined}
                 className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              {wastageInvalid && <p id="calculator-wastage-error" role="alert" className="mt-1 text-xs text-destructive">Wastage 0 se 100 ke darmiyan likhein.</p>}
             </div>
           </div>
 
           <div>
             <label htmlFor="calculator-product" className="text-sm text-muted-foreground">Select Marble</label>
+            <input id="calculator-product-search" type="search" value={productSearch} onChange={event => setProductSearch(event.target.value)}
+              placeholder="Marble ka naam search karein..." aria-label="Search marble by name"
+              className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
             <Select value={productId} onValueChange={setProductId}>
               <SelectTrigger id="calculator-product" aria-label="Select marble for estimate" className="mt-1 bg-secondary"><SelectValue placeholder="Choose marble" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Choose a marble</SelectItem>
-                {sortedProducts.map(product => (
+                {dropdownProducts.map(product => (
                   <SelectItem key={product.id} value={product.id}>
                     {product.name} — {Number(product.price_per_sqft) > 0 ? `Rs. ${Number(product.price_per_sqft).toLocaleString()}/sqft` : "Rate ke liye rabta karein"}
                   </SelectItem>
                 ))}
+                {dropdownProducts.length === 0 && <p className="px-2 py-3 text-sm text-muted-foreground">Is naam ka marble nahi mila.</p>}
               </SelectContent>
             </Select>
           </div>

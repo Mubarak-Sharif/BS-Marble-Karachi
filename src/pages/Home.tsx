@@ -14,14 +14,36 @@ import heroImage from "@/assets/marbles/hero-marble.jpg";
 import { BUSINESS_WHATSAPP_NUMBER, getFeaturedProducts } from "@/lib/product-presentation";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
+const isHiddenDuplicate = (name: string, price: number) =>
+  name.toLowerCase() === "ziarat white" && price === 250;
+
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
   useDocumentTitle("BS Marble Karachi | Marble & Granite Across Pakistan");
   const navigate = useNavigate();
   const { products, categories, settings, loading, error } = useData();
-  const featured = getFeaturedProducts(products);
+  // Featured guard: priced, in stock, and never the hidden old Ziarat White row.
+  const featured = getFeaturedProducts(products.filter(p =>
+    Number(p.price_per_sqft) > 0 &&
+    p.stock_status !== "OUT_OF_STOCK" &&
+    !isHiddenDuplicate(p.name, Number(p.price_per_sqft))
+  ));
   const activeCategories = categories.filter(c => c.is_active);
   const whatsapp = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
+
+  const categoryStats = (categoryId: string) => {
+    const inCategory = products.filter(p =>
+      p.category_id === categoryId &&
+      !isHiddenDuplicate(p.name, Number(p.price_per_sqft))
+    );
+    const pricedRates = inCategory
+      .map(p => Number(p.price_per_sqft))
+      .filter(price => price > 0);
+    return {
+      productCount: inCategory.length,
+      startingPrice: pricedRates.length > 0 ? Math.min(...pricedRates) : null,
+    };
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,11 +100,14 @@ const Home = () => {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-              {activeCategories.map((cat, i) => (
-                <div key={cat.id} className="animate-fade-in" style={{ animationDelay: `${i * 80}ms` }}>
-                  <CategoryCard category={cat} productCount={products.filter(p => p.category_id === cat.id && !(p.name.toLowerCase() === "ziarat white" && Number(p.price_per_sqft) === 250)).length} startingPrice={Math.min(...products.filter(p => p.category_id === cat.id && Number(p.price_per_sqft) > 0 && !(p.name.toLowerCase() === "ziarat white" && Number(p.price_per_sqft) === 250)).map(p => Number(p.price_per_sqft))) || null} />
-                </div>
-              ))}
+              {activeCategories.map((cat, i) => {
+                const stats = categoryStats(cat.id);
+                return (
+                  <div key={cat.id} className="animate-fade-in" style={{ animationDelay: `${i * 80}ms` }}>
+                    <CategoryCard category={cat} productCount={stats.productCount} startingPrice={stats.startingPrice} />
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

@@ -87,16 +87,24 @@ const Products = () => {
     if (effectiveUsageFilter !== "all") result = result.filter(product => matchesFilterValue(product.usage, effectiveUsageFilter));
     if (pricedOnly) result = result.filter(product => !isPriceOnRequest(product));
     if (query.trim()) {
-      const search = query.trim().toLowerCase();
-      result = result.filter(product =>
-        product.name.toLowerCase().includes(search) ||
-        product.color?.toLowerCase().includes(search) ||
-        product.origin?.toLowerCase().includes(search) ||
-        product.usage?.toLowerCase().includes(search),
-      );
+      const categoryNameById = new Map(categories.map(category => [category.id, category.name]));
+      const terms = query.trim().toLowerCase().split(/\s+/);
+      result = result.filter(product => {
+        const haystack = [
+          product.name,
+          product.description,
+          product.color,
+          product.origin,
+          product.usage,
+          product.finish,
+          ...(product.thickness_options || []),
+          product.category_id ? categoryNameById.get(product.category_id) : null,
+        ].filter(Boolean).join(" ").toLowerCase();
+        return terms.every(term => haystack.includes(term));
+      });
     }
     return sortCatalogProducts(result, sortBy);
-  }, [visibleProducts, categoryFilter, effectiveColorFilter, effectiveUsageFilter, pricedOnly, sortBy, query]);
+  }, [visibleProducts, categories, categoryFilter, effectiveColorFilter, effectiveUsageFilter, pricedOnly, sortBy, query]);
 
   const clearFilters = () => setSearchParams({}, { replace: false });
 
@@ -115,7 +123,7 @@ const Products = () => {
             <input
               value={query}
               onChange={event => setQuery(event.target.value)}
-              placeholder="Search marble..."
+              placeholder="Search name, category, color, finish..."
               aria-label="Search marble"
               className="w-full rounded-lg border border-border bg-secondary py-2.5 pl-10 pr-4 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30"
             />

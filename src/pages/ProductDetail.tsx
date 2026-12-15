@@ -34,14 +34,13 @@ const ProductDetail = () => {
   const [qty, setQty] = useState(10);
   const [imgIdx, setImgIdx] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
-
   const product = products.find(item => item.id === id);
   useDocumentTitle(`${product?.name || "Product"} | BS Marble Karachi`);
 
   if (loading) return (
     <div className="min-h-screen bg-background">
       <TopBar />
-      <div className="container mx-auto space-y-4 px-4 py-8">
+      <div className="container mx-auto space-y-4 px-4 py-8" role="status" aria-label="Loading product">
         <Skeleton className="h-8 w-48" />
         <Skeleton className="aspect-square max-w-lg rounded-lg" />
       </div>
@@ -54,7 +53,7 @@ const ProductDetail = () => {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="space-y-4 text-center">
           <h1 className="font-heading text-2xl font-bold">Product Not Found</h1>
-          <Link to="/products"><Button>Browse Products</Button></Link>
+          <Link to="/products"><Button className="min-h-11">Browse Products</Button></Link>
         </div>
       </div>
       <Footer />
@@ -73,7 +72,6 @@ const ProductDetail = () => {
   const images = visibleImages.length > 0 ? visibleImages : ["/placeholder.svg"];
   const safeImgIdx = Math.min(imgIdx, images.length - 1);
   const markBroken = (image: string) => setBrokenImages(previous => previous.has(image) ? previous : new Set(previous).add(image));
-
   const isHiddenDuplicate = (item: typeof product) =>
     item.name.toLowerCase() === "ziarat white" && Number(item.price_per_sqft) === 250;
   const pricedFirst = (a: typeof product, b: typeof product) => {
@@ -84,23 +82,18 @@ const ProductDetail = () => {
     return 0;
   };
   const similarPool = products.filter(item => item.id !== product.id && !isHiddenDuplicate(item));
-  const sameCategory = similarPool
-    .filter(item => item.category_id === product.category_id)
-    .sort(pricedFirst);
+  const sameCategory = similarPool.filter(item => item.category_id === product.category_id).sort(pricedFirst);
   const fillers = similarPool
     .filter(item => item.category_id !== product.category_id && Number(item.price_per_sqft) > 0)
     .sort((a, b) => Number(a.price_per_sqft) - Number(b.price_per_sqft));
   const similar = [...sameCategory, ...fillers].slice(0, 4);
-
   const price = Number(product.price_per_sqft);
   const isPremiumEnquiry = !(price > 0);
   const thicknessArr = product.thickness_options || [];
-
   const parseAreaInput = (value: string) => {
     const parsed = Number(value);
     return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
   };
-
   const handleAddToCart = () => {
     addToCart(product.id, qty);
     toast({ title: "Added to Cart", description: `${product.name} (${qty} sqft) added.` });
@@ -112,16 +105,16 @@ const ProductDetail = () => {
       <main className="container mx-auto px-4 py-4">
         <Breadcrumb className="mb-3">
           <BreadcrumbList>
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/">Home</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/" className="inline-flex min-h-11 items-center">Home</Link></BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/products">Products</Link></BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbItem><BreadcrumbLink asChild><Link to="/products" className="inline-flex min-h-11 items-center">Products</Link></BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
-        <Link to="/products" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Back to Products
+        <Link to="/products" className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to Products
         </Link>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
@@ -130,9 +123,9 @@ const ProductDetail = () => {
               <FallbackImage key={images[safeImgIdx]} src={images[safeImgIdx]} alt={product.name} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
             </div>
             {images.length > 1 && (
-              <div className="flex gap-2">
+              <div className="flex gap-2" role="group" aria-label={`${product.name} images`}>
                 {images.map((image, index) => (
-                  <button key={image} type="button" aria-label={`View ${product.name} image ${index + 1}`} onClick={() => setImgIdx(index)}
+                  <button key={image} type="button" aria-label={`View ${product.name} image ${index + 1}`} aria-pressed={index === safeImgIdx} onClick={() => setImgIdx(index)}
                     className={`h-16 w-16 overflow-hidden rounded-md border-2 ${index === safeImgIdx ? "border-primary" : "border-border"}`}>
                     <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" onError={() => markBroken(image)} />
                   </button>
@@ -175,15 +168,15 @@ const ProductDetail = () => {
 
             {product.stock_status !== "OUT_OF_STOCK" && !isPremiumEnquiry && (
               <div className="space-y-3 pt-2">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <label htmlFor="product-quantity" className="text-sm text-muted-foreground">Quantity (sqft):</label>
                   <input id="product-quantity" type="number" inputMode="decimal" value={qty} onChange={event => setQty(parseAreaInput(event.target.value))} min={1}
-                    className="w-24 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
-                  <span className="text-sm text-muted-foreground">= Rs. {(qty * price).toLocaleString()}</span>
+                    className="h-11 w-24 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                  <span className="text-sm text-muted-foreground" aria-live="polite">= Rs. {(qty * price).toLocaleString()}</span>
                 </div>
                 <div className="flex gap-2">
-                  <Button onClick={handleAddToCart} className="flex-1 gap-2 gold-gradient text-primary-foreground"><ShoppingCart className="h-4 w-4" /> Add to Cart</Button>
-                  <Button onClick={() => { handleAddToCart(); navigate("/cart"); }} variant="outline" className="flex-1 border-primary/30 text-foreground">Buy Now</Button>
+                  <Button onClick={handleAddToCart} className="min-h-12 flex-1 gap-2 gold-gradient text-primary-foreground"><ShoppingCart className="h-4 w-4" aria-hidden="true" /> Add to Cart</Button>
+                  <Button onClick={() => { handleAddToCart(); navigate("/cart"); }} variant="outline" className="min-h-12 flex-1 border-primary/30 text-foreground">Buy Now</Button>
                 </div>
               </div>
             )}
@@ -193,17 +186,17 @@ const ProductDetail = () => {
             </Button>}
 
             <div className="space-y-1.5">
-              <Button asChild variant="outline" className="w-full gap-2 border-primary/30 text-foreground">
+              <Button asChild variant="outline" className="min-h-12 w-full gap-2 border-primary/30 text-foreground">
                 <Link to={`/calculator?product=${product.id}`}>
-                  <CalcIcon className="h-4 w-4" /> Is marble ka kharcha calculate karein
+                  <CalcIcon className="h-4 w-4" aria-hidden="true" /> Is marble ka kharcha calculate karein
                 </Link>
               </Button>
               <p className="text-center text-xs text-muted-foreground">Calculator mein wastage bhi add ho jata hai, taake material kam na pare.</p>
             </div>
 
             <section aria-label="Delivery and payment summary" className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm">
-              <div className="flex gap-3"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Delivery across Pakistan</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Delivery charges and time are confirmed on WhatsApp based on your city and quantity.</p></div></div>
-              <div className="flex gap-3 pt-3"><CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Payment and help</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Payment details are shown at checkout. WhatsApp help is available for rates and ordering.</p></div></div>
+              <div className="flex gap-3"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div><h2 className="font-body font-semibold text-foreground">Delivery across Pakistan</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Delivery charges and time are confirmed on WhatsApp based on your city and quantity.</p></div></div>
+              <div className="flex gap-3 pt-3"><CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><div><h2 className="font-body font-semibold text-foreground">Payment and help</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Payment details are shown at checkout. WhatsApp help is available for rates and ordering.</p></div></div>
             </section>
           </div>
         </div>
@@ -219,12 +212,13 @@ const ProductDetail = () => {
           {!authLoading && !isAuthenticated && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
               <p className="text-sm text-muted-foreground">Review dene ke liye pehle login karein.</p>
-              <Button asChild size="sm" variant="outline"><Link to="/login">Login</Link></Button>
+              <Button asChild size="sm" variant="outline" className="min-h-11"><Link to="/login">Login</Link></Button>
             </div>
           )}
           <ProductReviews productId={product.id} />
         </div>
       </main>
+
       <Footer />
       <MobileContactBar whatsappHref={isPremiumEnquiry ? "#premium-enquiry" : getWhatsAppOrderUrl(product.name, product.price_per_sqft, qty)} />
       <BottomNav />
