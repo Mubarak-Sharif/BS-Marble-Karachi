@@ -94,7 +94,8 @@
 @layer utilities {
   .mobile-contact-bar { bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
   @media (max-width: 767px) {
-    .with-contact-bar { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
+    .with-contact-bar { padding-bottom: 0; }
+    .with-contact-bar footer { padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
   }
   .stone-loading, .image-placeholder {
     background: linear-gradient(110deg, hsl(var(--secondary)) 40%, hsl(var(--primary) / .14) 50%, hsl(var(--muted)) 60%);
