@@ -8,7 +8,7 @@ const Footer = () => {
   const whatsapp = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
 
   return (
-    <footer className="border-t border-border bg-card px-4 pt-8 pb-24 md:pt-10 md:pb-10">
+    <footer className="border-t border-border bg-card px-4 pt-8 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:pt-10 md:pb-10">
       <div className="container mx-auto grid gap-6 md:grid-cols-3 md:gap-8 md:items-start">
         <div className="space-y-1">
           <p className="font-heading text-2xl font-bold gold-text">BS Marble Karachi</p>
