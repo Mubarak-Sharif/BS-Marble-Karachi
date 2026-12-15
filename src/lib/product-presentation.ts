@@ -8,9 +8,10 @@ const formatNumber = (value: number) =>
 
 export function getWhatsAppOrderUrl(name: string, pricePerSqft: number | string, areaSqft?: number): string {
   const price = Number(pricePerSqft);
-  const areaDetail = areaSqft && areaSqft > 0 ? ` Area: ${formatNumber(areaSqft)} sqft.` : "";
+  const area = Number(areaSqft);
+  const areaDetail = Number.isFinite(area) && area > 0 ? ` Area: ${formatNumber(area)} sqft.` : "";
   const message = price > 0
-    ? `Assalam o Alaikum, I want to order ${name} (Rs ${price}/sqft). Please share details.`
+    ? `Assalam o Alaikum, I want to order ${name} (Rs ${price}/sqft).${areaDetail} Please share details.`
     : `Assalam o Alaikum, mujhe ${name} premium marble ka rate chahiye.${areaDetail} Please rate aur details share kar dein.`;
   return whatsappUrl(message);
 }
@@ -41,7 +42,6 @@ export function getWhatsAppEstimateUrl(details: WhatsAppEstimateDetails): string
     `Estimated material cost: ${details.materialCost === null ? "To be confirmed on WhatsApp" : `Rs ${formatNumber(details.materialCost)}`}`,
     "Final rate and delivery are confirmed on WhatsApp.",
   ].join("\n");
-
   return whatsappUrl(message);
 }
 
