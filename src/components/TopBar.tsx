@@ -27,7 +27,7 @@ const TopBar = () => {
     <header className="sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border">
       <div className="container mx-auto flex items-center justify-between h-14 px-4">
         <Link to="/" className="flex items-center gap-2">
-          <span className="font-heading text-xl font-bold gold-text">BS Marble</span>
+          <span className="truncate font-heading text-xl font-bold gold-text">BS Marble</span>
           <span className="hidden sm:inline text-xs text-muted-foreground">Karachi</span>
         </Link>
 
@@ -80,30 +80,30 @@ const TopBar = () => {
         <div id="mobile-nav-menu" className="md:hidden bg-card border-t border-border py-4 px-4 space-y-3 animate-fade-in">
           {isAuthenticated && profile && (
             <div className="flex items-center gap-2 pb-3 border-b border-border">
-              <div className="w-8 h-8 rounded-full gold-gradient flex items-center justify-center text-primary-foreground font-bold text-sm">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold gold-gradient text-primary-foreground">
                 {(profile.full_name || "U")[0]}
               </div>
-              <div>
-                <p className="text-sm font-medium">{profile.full_name || "User"}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{profile.full_name || "User"}</p>
                 <RoleBadge role={profile.role} />
               </div>
             </div>
           )}
-          <Link to="/" onClick={() => setMenuOpen(false)} className="block text-sm text-foreground py-2">Home</Link>
-          <Link to="/categories" onClick={() => setMenuOpen(false)} className="block text-sm text-foreground py-2">Categories</Link>
-          <Link to="/products" onClick={() => setMenuOpen(false)} className="block text-sm text-foreground py-2">Products</Link>
-          <Link to="/calculator" onClick={() => setMenuOpen(false)} className="block text-sm text-foreground py-2">Calculator</Link>
+          <Link to="/" onClick={() => setMenuOpen(false)} className="block py-3 text-sm text-foreground">Home</Link>
+          <Link to="/categories" onClick={() => setMenuOpen(false)} className="block py-3 text-sm text-foreground">Categories</Link>
+          <Link to="/products" onClick={() => setMenuOpen(false)} className="block py-3 text-sm text-foreground">Products</Link>
+          <Link to="/calculator" onClick={() => setMenuOpen(false)} className="block py-3 text-sm text-foreground">Calculator</Link>
           {isAdminOrUser && (
-            <Link to="/admin" onClick={() => setMenuOpen(false)} className="block text-sm text-primary py-2 font-medium">Admin Dashboard</Link>
+            <Link to="/admin" onClick={() => setMenuOpen(false)} className="block py-3 text-sm font-medium text-primary">Admin Dashboard</Link>
           )}
           {authLoading ? (
             <div aria-hidden="true" className="h-9 w-32 animate-pulse rounded-md bg-secondary" />
           ) : isAuthenticated ? (
-            <button onClick={() => { logout(); setMenuOpen(false); }} className="flex items-center gap-2 text-sm text-destructive py-2">
+            <button onClick={() => { logout(); setMenuOpen(false); }} className="flex items-center gap-2 py-3 text-sm text-destructive">
               <LogOut className="w-4 h-4" /> Logout
             </button>
           ) : (
-            <Link to="/login" onClick={() => setMenuOpen(false)} className="block text-sm text-primary font-medium py-2">Login / Sign Up</Link>
+            <Link to="/login" onClick={() => setMenuOpen(false)} className="block py-3 text-sm font-medium text-primary">Login / Sign Up</Link>
           )}
         </div>
       )}

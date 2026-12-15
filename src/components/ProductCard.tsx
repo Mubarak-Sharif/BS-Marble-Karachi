@@ -6,9 +6,9 @@ import FallbackImage from "@/components/FallbackImage";
 import { productImageMap } from "@/assets/marbles";
 
 const stockColors: Record<string, string> = {
-  IN_STOCK: "bg-green-500/20 text-green-400 border-green-500/30",
-  LIMITED: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
-  OUT_OF_STOCK: "bg-red-500/20 text-red-400 border-red-500/30",
+  IN_STOCK: "bg-green-700 text-white border-green-600",
+  LIMITED: "bg-yellow-600 text-white border-yellow-500",
+  OUT_OF_STOCK: "bg-red-700 text-white border-red-600",
 };
 
 const stockLabels: Record<string, string> = { IN_STOCK: "In Stock", LIMITED: "Limited", OUT_OF_STOCK: "Out of Stock" };
@@ -36,20 +36,20 @@ const ProductCard = ({ product }: { product: DbProduct }) => {
             alt={`${product.name} marble texture`}
             className="w-full h-full [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-105"
           />
-          <Badge variant="outline" aria-hidden="true" className={`absolute top-2 right-2 text-[10px] backdrop-blur-sm ${stockColors[product.stock_status] || ""}`}>
+          <Badge variant="outline" aria-hidden="true" className={`absolute right-1.5 top-1.5 max-w-[52%] truncate px-1.5 py-0 text-[9px] font-semibold leading-4 shadow-md sm:right-2 sm:top-2 sm:px-2 sm:py-0.5 sm:text-[10px] ${stockColors[product.stock_status] || "bg-zinc-800 text-white border-zinc-700"}`}>
             {stockLabel}
           </Badge>
           {product.featured && (
-            <Badge aria-hidden="true" className="absolute top-2 left-2 gold-gradient text-primary-foreground text-[10px] border-0 shadow-md">Featured</Badge>
+            <Badge aria-hidden="true" className="absolute left-1.5 top-1.5 max-w-[38%] truncate border-0 px-1.5 py-0 text-[9px] font-semibold leading-4 shadow-md gold-gradient text-primary-foreground sm:left-2 sm:top-2 sm:px-2 sm:py-0.5 sm:text-[10px]">Featured</Badge>
           )}
         </div>
-        <div className="p-3.5">
-          <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{category?.name}</p>
-          <h3 className="font-heading text-lg font-semibold text-foreground mt-0.5 leading-tight group-hover:text-primary transition-colors">{product.name}</h3>
+        <div className="p-3 sm:p-3.5">
+          <p className="truncate text-[11px] uppercase tracking-wider text-muted-foreground">{category?.name}</p>
+          <h3 className="mt-0.5 line-clamp-2 min-h-[2.5rem] font-heading text-base font-semibold leading-tight text-foreground transition-colors group-hover:text-primary sm:min-h-[2.75rem] sm:text-lg">{product.name}</h3>
           {price > 0 ? (
-            <p className="text-primary font-bold mt-1.5 text-lg">Rs. {price.toLocaleString()}<span className="text-xs font-normal text-muted-foreground">/sqft</span></p>
+            <p className="mt-1.5 text-base font-bold text-primary sm:text-lg">Rs. {price.toLocaleString()}<span className="text-xs font-normal text-muted-foreground">/sqft</span></p>
           ) : (
-            <p className="text-primary font-bold mt-1.5 text-base">Rate ke liye rabta karein</p>
+            <p className="mt-1.5 text-sm font-bold leading-snug text-primary sm:text-base">Rate ke liye rabta karein</p>
           )}
         </div>
       </div>

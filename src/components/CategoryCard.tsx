@@ -34,25 +34,33 @@ const CategoryCard = ({ category, productCount, startingPrice }: CategoryCardPro
         : "Rate WhatsApp par";
 
   return (
-    <Link to={`/products?category=${category.id}`} className="group block h-full">
-      <div className="relative aspect-[4/5] sm:aspect-square rounded-xl overflow-hidden border border-border stone-loading hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
-        {imageSrc ? (
-          <FallbackImage
-            src={imageSrc}
-            alt={category.name}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-          />
-        ) : (
-          <div className="w-full h-full bg-secondary flex items-center justify-center">
-            <span className="text-3xl font-heading font-bold text-muted-foreground">{category.name[0]}</span>
-          </div>
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
-        <div className="absolute bottom-4 left-3 right-3">
-          <h3 className="font-heading text-lg md:text-xl font-bold text-foreground drop-shadow-sm">{category.name}</h3>
-          <p className="text-xs text-muted-foreground leading-snug mt-0.5">{categoryDescriptions[category.name] || category.description}</p>
+    <Link
+      to={`/products?category=${category.id}`}
+      className="group block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
+      <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5">
+        <div className="relative aspect-[4/3] overflow-hidden bg-secondary stone-loading">
+          {imageSrc ? (
+            <FallbackImage
+              src={imageSrc}
+              alt={`${category.name} marble texture`}
+              className="h-full w-full [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-secondary">
+              <span className="font-heading text-3xl font-bold text-muted-foreground">{category.name[0]}</span>
+            </div>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col bg-card p-3 sm:p-3.5">
+          <h3 className="line-clamp-2 min-h-[2.5rem] font-heading text-base font-semibold leading-tight text-foreground transition-colors group-hover:text-primary sm:min-h-[2.75rem] sm:text-lg">
+            {category.name}
+          </h3>
+          <p className="mt-1 hidden text-xs leading-snug text-muted-foreground sm:line-clamp-2">
+            {categoryDescriptions[category.name] || category.description}
+          </p>
           {productCount !== undefined && (
-            <p className="text-xs font-medium text-primary leading-snug mt-1">
+            <p className="mt-1.5 text-[11px] font-medium leading-snug text-primary sm:text-xs">
               {productCount} {productCount === 1 ? "product" : "products"}
               {rateLabel ? ` · ${rateLabel}` : ""}
             </p>
