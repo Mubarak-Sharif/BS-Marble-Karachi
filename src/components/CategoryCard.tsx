@@ -16,27 +16,51 @@ const categoryDescriptions: Record<string, string> = {
   "Fancy Marble": "Decorative fancy marble varieties for interior projects.",
 };
 
-const CategoryCard = ({ category }: { category: DbCategory }) => (
-  <Link to={`/products?category=${category.id}`} className="group block">
-    <div className="relative aspect-square rounded-xl overflow-hidden border border-border bg-secondary hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
-      {category.image_url ? (
-        <FallbackImage
-          src={categoryImageMap[category.name] || category.image_url}
-          alt={category.name}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-        />
-      ) : (
-        <div className="w-full h-full bg-secondary flex items-center justify-center">
-          <span className="text-3xl font-heading font-bold text-muted-foreground">{category.name[0]}</span>
+interface CategoryCardProps {
+  category: DbCategory;
+  /** Visible product count for this category. Omit to hide the count/rate line. */
+  productCount?: number;
+  /** Lowest priced rate in the category, or null when every product is rate-on-request. */
+  startingPrice?: number | null;
+}
+
+const CategoryCard = ({ category, productCount, startingPrice }: CategoryCardProps) => {
+  const imageSrc = categoryImageMap[category.name] || category.image_url;
+  const rateLabel =
+    productCount === undefined || productCount === 0
+      ? null
+      : startingPrice != null && startingPrice > 0
+        ? `Rs ${startingPrice.toLocaleString()}/sqft se shuru`
+        : "Rate WhatsApp par";
+
+  return (
+    <Link to={`/products?category=${category.id}`} className="group block">
+      <div className="relative aspect-square rounded-xl overflow-hidden border border-border bg-secondary hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
+        {imageSrc ? (
+          <FallbackImage
+            src={imageSrc}
+            alt={category.name}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+          />
+        ) : (
+          <div className="w-full h-full bg-secondary flex items-center justify-center">
+            <span className="text-3xl font-heading font-bold text-muted-foreground">{category.name[0]}</span>
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-transparent" />
+        <div className="absolute bottom-3 left-3 right-3">
+          <h3 className="font-heading text-lg font-bold text-foreground drop-shadow-sm">{category.name}</h3>
+          <p className="text-xs text-muted-foreground leading-snug mt-0.5">{categoryDescriptions[category.name] || category.description}</p>
+          {productCount !== undefined && (
+            <p className="text-xs font-medium text-primary leading-snug mt-1">
+              {productCount} {productCount === 1 ? "product" : "products"}
+              {rateLabel ? ` · ${rateLabel}` : ""}
+            </p>
+          )}
         </div>
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/40 to-transparent" />
-      <div className="absolute bottom-3 left-3 right-3">
-        <h3 className="font-heading text-lg font-bold text-foreground drop-shadow-sm">{category.name}</h3>
-        <p className="text-xs text-muted-foreground leading-snug mt-0.5">{categoryDescriptions[category.name] || category.description}</p>
       </div>
-    </div>
-  </Link>
-);
+    </Link>
+  );
+};
 
 export default CategoryCard;

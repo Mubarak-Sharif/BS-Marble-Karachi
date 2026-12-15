@@ -4,13 +4,22 @@ import { useCart } from "@/contexts/CartContext";
 import { ShoppingCart, User, Menu, X, LogOut, LayoutDashboard } from "lucide-react";
 import RoleBadge from "@/components/RoleBadge";
 import NotificationBell from "@/components/NotificationBell";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const TopBar = () => {
-  const { profile, isAuthenticated, isRole, logout } = useAuth();
+  const { profile, isAuthenticated, isRole, logout, loading: authLoading } = useAuth();
   const { getItemCount } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const cartCount = getItemCount();
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const isAdminOrUser = isRole("ADMIN", "USER");
 
@@ -30,8 +39,11 @@ const TopBar = () => {
         </nav>
 
         <div className="flex items-center gap-3">
-          <NotificationBell />
-          
+          {/* Fixed-width slot so the header does not shift when the bell appears after auth resolves. */}
+          <div className="flex w-5 items-center justify-center">
+            <NotificationBell />
+          </div>
+
           <Link to="/cart" aria-label="View cart" className="relative hidden md:block">
             <ShoppingCart className="w-5 h-5 text-muted-foreground hover:text-foreground transition-colors" />
             {cartCount > 0 && (
@@ -39,8 +51,10 @@ const TopBar = () => {
             )}
           </Link>
 
-          {isAuthenticated ? (
-            <div className="hidden md:flex items-center gap-2">
+          {authLoading ? (
+            <div aria-hidden="true" className="hidden h-8 w-[76px] animate-pulse rounded-md bg-secondary md:block" />
+          ) : isAuthenticated ? (
+            <div className="hidden md:flex min-w-[76px] items-center justify-end gap-2">
               {isAdminOrUser && (
                 <Link to="/admin" className="text-xs text-primary hover:underline flex items-center gap-1">
                   <LayoutDashboard className="w-3 h-3" /> Dashboard
@@ -56,14 +70,14 @@ const TopBar = () => {
             </Link>
           )}
 
-          <button type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} className="md:hidden text-foreground" onClick={() => setMenuOpen(!menuOpen)}>
+          <button type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="mobile-nav-menu" className="flex h-10 w-10 items-center justify-center text-foreground md:hidden" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <div className="md:hidden bg-card border-t border-border py-4 px-4 space-y-3 animate-fade-in">
+        <div id="mobile-nav-menu" className="md:hidden bg-card border-t border-border py-4 px-4 space-y-3 animate-fade-in">
           {isAuthenticated && profile && (
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <div className="w-8 h-8 rounded-full gold-gradient flex items-center justify-center text-primary-foreground font-bold text-sm">
@@ -82,7 +96,9 @@ const TopBar = () => {
           {isAdminOrUser && (
             <Link to="/admin" onClick={() => setMenuOpen(false)} className="block text-sm text-primary py-2 font-medium">Admin Dashboard</Link>
           )}
-          {isAuthenticated ? (
+          {authLoading ? (
+            <div aria-hidden="true" className="h-9 w-32 animate-pulse rounded-md bg-secondary" />
+          ) : isAuthenticated ? (
             <button onClick={() => { logout(); setMenuOpen(false); }} className="flex items-center gap-2 text-sm text-destructive py-2">
               <LogOut className="w-4 h-4" /> Logout
             </button>
