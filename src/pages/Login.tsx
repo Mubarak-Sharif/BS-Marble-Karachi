@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, AlertCircle, Loader2, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const Login = () => {
+  useDocumentTitle("Login | BS Marble Karachi");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);

@@ -4,8 +4,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { productImageMap } from "@/assets/marbles";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const Register = () => {
+  useDocumentTitle("Register | BS Marble Karachi");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");

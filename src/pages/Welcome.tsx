@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const Welcome = () => {
+  useDocumentTitle("Welcome | BS Marble Karachi");
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 

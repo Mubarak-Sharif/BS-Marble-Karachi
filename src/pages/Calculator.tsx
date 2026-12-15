@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
@@ -14,6 +15,9 @@ const formatNumber = (value: number) => value.toLocaleString("en-US", { maximumF
 
 const Calculator = () => {
   const { products } = useData();
+  const [searchParams] = useSearchParams();
+  const requestedProductId = searchParams.get("product");
+
   const visibleProducts = products.filter(product => product.name.toLowerCase() !== "ziarat white" || Number(product.price_per_sqft) !== 250);
   const sortedProducts = [...visibleProducts].sort((a, b) => {
     const pa = Number(a.price_per_sqft), pb = Number(b.price_per_sqft);
@@ -22,14 +26,27 @@ const Calculator = () => {
     if (pa > 0 && pb > 0) return pa - pb;
     return a.name.localeCompare(b.name);
   });
+
   const [length, setLength] = useState("");
   const [width, setWidth] = useState("");
   const [rooms, setRooms] = useState("1");
   const [wastage, setWastage] = useState("10");
-  const [productId, setProductId] = useState("none");
+  const [productId, setProductId] = useState(requestedProductId || "none");
+
   useDocumentTitle("Marble Calculator | BS Marble Karachi");
 
+  const preselectApplied = useRef(false);
+  useEffect(() => {
+    if (!requestedProductId || products.length === 0 || preselectApplied.current) return;
+    preselectApplied.current = true;
+    const visible = products.filter(product => product.name.toLowerCase() !== "ziarat white" || Number(product.price_per_sqft) !== 250);
+    setProductId(visible.some(product => product.id === requestedProductId) ? requestedProductId : "none");
+  }, [requestedProductId, products]);
+
   const selectedProduct = visibleProducts.find(product => product.id === productId);
+  const roomsNumber = Number(rooms);
+  const roomsInvalid = rooms.trim() === "" || !Number.isInteger(roomsNumber) || roomsNumber < 1;
+
   const estimate = calculateMarbleEstimate({
     length,
     width,
@@ -37,7 +54,7 @@ const Calculator = () => {
     wastagePercent: wastage,
     pricePerSqft: selectedProduct?.price_per_sqft || 0,
   });
-  const canSend = Boolean(selectedProduct && estimate.baseArea > 0);
+  const canSend = Boolean(selectedProduct && estimate.baseArea > 0 && !roomsInvalid);
   const estimateUrl = selectedProduct ? getWhatsAppEstimateUrl({
     productName: selectedProduct.name,
     length: Number(length) || 0,
@@ -77,8 +94,12 @@ const Calculator = () => {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="calculator-rooms" className="text-sm text-muted-foreground">Number of Rooms</label>
-              <input id="calculator-rooms" type="number" inputMode="numeric" value={rooms} onChange={event => setRooms(event.target.value)} min={1} placeholder="1"
+              <input id="calculator-rooms" type="number" inputMode="numeric" value={rooms} onChange={event => setRooms(event.target.value)} min={1} step={1} placeholder="1"
+                aria-invalid={roomsInvalid} aria-describedby={roomsInvalid ? "calculator-rooms-error" : undefined}
                 className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              {roomsInvalid && (
+                <p id="calculator-rooms-error" role="alert" className="mt-1 text-xs text-destructive">Rooms poora number likhein, maslan 1, 2 ya 3.</p>
+              )}
             </div>
             <div>
               <label htmlFor="calculator-wastage" className="text-sm text-muted-foreground">Wastage (%)</label>
@@ -102,7 +123,7 @@ const Calculator = () => {
             </Select>
           </div>
 
-          <section aria-label="Material estimate" className="space-y-3 rounded-lg bg-secondary p-4">
+          <section aria-label="Material estimate" aria-live="polite" className="space-y-3 rounded-lg bg-secondary p-4">
             <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Base area</span><span className="font-medium text-foreground">{formatNumber(estimate.baseArea)} sqft</span></div>
             <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Wastage ({formatNumber(estimate.wastagePercent)}%)</span><span className="font-medium text-foreground">{formatNumber(estimate.wastageArea)} sqft</span></div>
             <div className="flex items-center justify-between gap-3 border-t border-border pt-3"><span className="text-muted-foreground">Total required area</span><span className="text-lg font-bold text-foreground">{formatNumber(estimate.totalArea)} sqft</span></div>

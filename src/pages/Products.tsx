@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
@@ -13,15 +13,53 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CatalogSort, getFilterValueCounts, isPriceOnRequest, matchesFilterValue, sortCatalogProducts } from "@/lib/catalog";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
+const SORT_VALUES: CatalogSort[] = ["featured", "price-asc", "price-desc"];
+
 const Products = () => {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { products, categories, loading, error } = useData();
-  const [categoryFilter, setCategoryFilter] = useState(searchParams.get("category") || "all");
-  const [colorFilter, setColorFilter] = useState("all");
-  const [usageFilter, setUsageFilter] = useState("all");
-  const [sortBy, setSortBy] = useState<CatalogSort>("featured");
-  const [pricedOnly, setPricedOnly] = useState(false);
-  const [query, setQuery] = useState(searchParams.get("q") || "");
+
+  // URL is the source of truth for every filter, so views are shareable and
+  // browser Back/Forward restores them.
+  const updateParams = (changes: Record<string, string | null>, replace = false) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null || value === "") next.delete(key);
+      else next.set(key, value);
+    }
+    setSearchParams(next, { replace });
+  };
+
+  const activeCategories = useMemo(() => categories.filter(category => category.is_active), [categories]);
+  const categoryParam = searchParams.get("category") || "all";
+  // While categories are still loading, trust the param; once loaded, an
+  // unknown/inactive category falls back to "all" instead of showing 0 products.
+  const categoryFilter =
+    categoryParam === "all" || categories.length === 0 || activeCategories.some(category => category.id === categoryParam)
+      ? categoryParam
+      : "all";
+  const colorFilter = searchParams.get("color") || "all";
+  const usageFilter = searchParams.get("usage") || "all";
+  const sortParam = searchParams.get("sort") as CatalogSort | null;
+  const sortBy: CatalogSort = sortParam && SORT_VALUES.includes(sortParam) ? sortParam : "featured";
+  const pricedOnly = ["1", "true"].includes(searchParams.get("pricedOnly") || "");
+  const query = searchParams.get("q") || "";
+
+  const setCategoryFilter = (value: string) => updateParams({ category: value === "all" ? null : value });
+  const setColorFilter = (value: string) => updateParams({ color: value === "all" ? null : value });
+  const setUsageFilter = (value: string) => updateParams({ usage: value === "all" ? null : value });
+  const setSortBy = (value: CatalogSort) => updateParams({ sort: value === "featured" ? null : value });
+  const setPricedOnly = (value: boolean) => updateParams({ pricedOnly: value ? "1" : null });
+  // Replace (not push) while typing so Back does not step through every keystroke.
+  const setQuery = (value: string) => updateParams({ q: value || null }, true);
+
+  // Clean an invalid category out of the URL once categories have loaded.
+  useEffect(() => {
+    if (categories.length > 0 && categoryParam !== "all" && categoryFilter === "all") {
+      updateParams({ category: null }, true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [categories.length, categoryParam, categoryFilter]);
 
   const visibleProducts = useMemo(() => products.filter(
     product => !(product.name === "Ziarat White" && Number(product.price_per_sqft) === 250),
@@ -29,6 +67,15 @@ const Products = () => {
 
   const colors = useMemo(() => getFilterValueCounts(visibleProducts, "color"), [visibleProducts]);
   const usages = useMemo(() => getFilterValueCounts(visibleProducts, "usage"), [visibleProducts]);
+  // Unknown color/usage values in a shared URL fall back to "all" once data loads.
+  const effectiveColorFilter =
+    colorFilter === "all" || visibleProducts.length === 0 || colors.some(({ value }) => value === colorFilter)
+      ? colorFilter
+      : "all";
+  const effectiveUsageFilter =
+    usageFilter === "all" || visibleProducts.length === 0 || usages.some(({ value }) => value === usageFilter)
+      ? usageFilter
+      : "all";
   const selectedCategory = categories.find(category => category.id === categoryFilter);
   const heading = selectedCategory?.name || "All Products";
   useDocumentTitle(`${heading} | BS Marble Karachi`);
@@ -36,8 +83,8 @@ const Products = () => {
   const filtered = useMemo(() => {
     let result = visibleProducts;
     if (categoryFilter !== "all") result = result.filter(product => product.category_id === categoryFilter);
-    if (colorFilter !== "all") result = result.filter(product => matchesFilterValue(product.color, colorFilter));
-    if (usageFilter !== "all") result = result.filter(product => matchesFilterValue(product.usage, usageFilter));
+    if (effectiveColorFilter !== "all") result = result.filter(product => matchesFilterValue(product.color, effectiveColorFilter));
+    if (effectiveUsageFilter !== "all") result = result.filter(product => matchesFilterValue(product.usage, effectiveUsageFilter));
     if (pricedOnly) result = result.filter(product => !isPriceOnRequest(product));
     if (query.trim()) {
       const search = query.trim().toLowerCase();
@@ -49,18 +96,11 @@ const Products = () => {
       );
     }
     return sortCatalogProducts(result, sortBy);
-  }, [visibleProducts, categoryFilter, colorFilter, usageFilter, pricedOnly, sortBy, query]);
+  }, [visibleProducts, categoryFilter, effectiveColorFilter, effectiveUsageFilter, pricedOnly, sortBy, query]);
 
-  const clearFilters = () => {
-    setCategoryFilter("all");
-    setColorFilter("all");
-    setUsageFilter("all");
-    setSortBy("featured");
-    setPricedOnly(false);
-    setQuery("");
-  };
+  const clearFilters = () => setSearchParams({}, { replace: false });
 
-  const hasFilters = categoryFilter !== "all" || colorFilter !== "all" || usageFilter !== "all" || pricedOnly || query;
+  const hasFilters = categoryFilter !== "all" || effectiveColorFilter !== "all" || effectiveUsageFilter !== "all" || pricedOnly || query;
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
@@ -91,14 +131,14 @@ const Products = () => {
                 })}
               </SelectContent>
             </Select>
-            <Select value={colorFilter} onValueChange={setColorFilter}>
+            <Select value={effectiveColorFilter} onValueChange={setColorFilter}>
               <SelectTrigger aria-label="Filter by color" className="h-9 w-[140px] bg-card text-xs"><SelectValue placeholder="Color" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Colors</SelectItem>
                 {colors.map(({ value, count }) => <SelectItem key={value} value={value}>{value} ({count})</SelectItem>)}
               </SelectContent>
             </Select>
-            <Select value={usageFilter} onValueChange={setUsageFilter}>
+            <Select value={effectiveUsageFilter} onValueChange={setUsageFilter}>
               <SelectTrigger aria-label="Filter by usage" className="h-9 w-[140px] bg-card text-xs"><SelectValue placeholder="Usage" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Usage</SelectItem>
@@ -117,7 +157,8 @@ const Products = () => {
               <Switch id="priced-only" checked={pricedOnly} onCheckedChange={setPricedOnly} aria-label="Show priced products only" />
               <label htmlFor="priced-only" className="cursor-pointer whitespace-nowrap text-xs text-foreground">Priced only</label>
             </div>
-            {hasFilters && <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1 text-xs text-muted-foreground"><X className="h-3 w-3" />Clear</Button>}
+            {/* Hidden in the empty state, which has its own Clear Filters button. */}
+            {hasFilters && (loading || filtered.length > 0) && <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1 text-xs text-muted-foreground"><X className="h-3 w-3" />Clear</Button>}
           </div>
         </div>
         {loading ? (

@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ShoppingCart, MessageCircle, Truck, CreditCard } from "lucide-react";
+import { ArrowLeft, ShoppingCart, MessageCircle, Truck, CreditCard, Calculator as CalcIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ProductReviews from "@/components/ProductReviews";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import { useData } from "@/contexts/DataContext";
 import { useCart } from "@/contexts/CartContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,6 +25,7 @@ const ProductDetail = () => {
   const { id } = useParams();
   const { products, categories, loading } = useData();
   const { addToCart } = useCart();
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [qty, setQty] = useState(10);
@@ -69,10 +71,33 @@ const ProductDetail = () => {
   const images = visibleImages.length > 0 ? visibleImages : ["/placeholder.svg"];
   const safeImgIdx = Math.min(imgIdx, images.length - 1);
   const markBroken = (image: string) => setBrokenImages(previous => previous.has(image) ? previous : new Set(previous).add(image));
-  const similar = products.filter(item => item.id !== product.id && item.category_id === product.category_id).slice(0, 4);
+
+  const isHiddenDuplicate = (item: typeof product) =>
+    item.name.toLowerCase() === "ziarat white" && Number(item.price_per_sqft) === 250;
+  const pricedFirst = (a: typeof product, b: typeof product) => {
+    const pa = Number(a.price_per_sqft);
+    const pb = Number(b.price_per_sqft);
+    if (pa > 0 && pb <= 0) return -1;
+    if (pa <= 0 && pb > 0) return 1;
+    return 0;
+  };
+  const similarPool = products.filter(item => item.id !== product.id && !isHiddenDuplicate(item));
+  const sameCategory = similarPool
+    .filter(item => item.category_id === product.category_id)
+    .sort(pricedFirst);
+  const fillers = similarPool
+    .filter(item => item.category_id !== product.category_id && Number(item.price_per_sqft) > 0)
+    .sort((a, b) => Number(a.price_per_sqft) - Number(b.price_per_sqft));
+  const similar = [...sameCategory, ...fillers].slice(0, 4);
+
   const price = Number(product.price_per_sqft);
   const isPremiumEnquiry = !(price > 0);
   const thicknessArr = product.thickness_options || [];
+
+  const parseAreaInput = (value: string) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+  };
 
   const handleAddToCart = () => {
     addToCart(product.id, qty);
@@ -92,6 +117,7 @@ const ProductDetail = () => {
             <BreadcrumbItem><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
+
         <Link to="/products" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Back to Products
         </Link>
@@ -147,7 +173,7 @@ const ProductDetail = () => {
               <div className="space-y-3 pt-2">
                 <div className="flex items-center gap-3">
                   <label htmlFor="product-quantity" className="text-sm text-muted-foreground">Quantity (sqft):</label>
-                  <input id="product-quantity" type="number" value={qty} onChange={event => setQty(Math.max(1, Number(event.target.value)))} min={1}
+                  <input id="product-quantity" type="number" inputMode="decimal" value={qty} onChange={event => setQty(parseAreaInput(event.target.value))} min={1}
                     className="w-24 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
                   <span className="text-sm text-muted-foreground">= Rs. {(qty * price).toLocaleString()}</span>
                 </div>
@@ -161,7 +187,7 @@ const ProductDetail = () => {
             {isPremiumEnquiry && (
               <div className="rounded-lg border border-primary/20 bg-card p-4">
                 <label htmlFor="enquiry-area" className="text-sm font-medium text-foreground">Required area (sqft)</label>
-                <input id="enquiry-area" type="number" inputMode="decimal" value={enquiryArea} onChange={event => setEnquiryArea(Math.max(1, Number(event.target.value)))} min={1}
+                <input id="enquiry-area" type="number" inputMode="decimal" value={enquiryArea} onChange={event => setEnquiryArea(parseAreaInput(event.target.value))} min={1}
                   className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
                 <p className="mt-2 text-xs text-muted-foreground">This area will be included in your WhatsApp rate enquiry.</p>
               </div>
@@ -172,6 +198,15 @@ const ProductDetail = () => {
                 <MessageCircle className="h-4 w-4" /> {isPremiumEnquiry ? "Rate ke liye WhatsApp karein" : "Order on WhatsApp"}
               </a>
             </Button>
+
+            <div className="space-y-1.5">
+              <Button asChild variant="outline" className="w-full gap-2 border-primary/30 text-foreground">
+                <Link to={`/calculator?product=${product.id}`}>
+                  <CalcIcon className="h-4 w-4" /> Is marble ka kharcha calculate karein
+                </Link>
+              </Button>
+              <p className="text-center text-xs text-muted-foreground">Calculator mein wastage bhi add ho jata hai, taake material kam na pare.</p>
+            </div>
 
             <section aria-label="Delivery and payment summary" className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm">
               <div className="flex gap-3"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Delivery across Pakistan</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Delivery charges and time are confirmed on WhatsApp based on your city and quantity.</p></div></div>
@@ -187,7 +222,15 @@ const ProductDetail = () => {
           </div>
         )}
 
-        <div className="mt-12"><ProductReviews productId={product.id} /></div>
+        <div className="mt-12">
+          {!authLoading && !isAuthenticated && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
+              <p className="text-sm text-muted-foreground">Review dene ke liye pehle login karein.</p>
+              <Button asChild size="sm" variant="outline"><Link to="/login">Login</Link></Button>
+            </div>
+          )}
+          <ProductReviews productId={product.id} />
+        </div>
       </main>
       <Footer />
       <BottomNav />
