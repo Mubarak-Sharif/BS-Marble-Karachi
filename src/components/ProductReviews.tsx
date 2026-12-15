@@ -67,33 +67,34 @@ const ProductReviews = ({ productId }: { productId: string }) => {
           Reviews {reviews.length > 0 && <span className="text-muted-foreground text-sm font-normal">({reviews.length})</span>}
         </h3>
         {avgRating && (
-          <div className="flex items-center gap-1 text-sm">
-            <Star className="w-4 h-4 fill-primary text-primary" />
-            <span className="font-semibold text-foreground">{avgRating}</span>
+          <div className="flex items-center gap-1 text-sm" role="img" aria-label={`Average rating ${avgRating} out of 5 stars`}>
+            <Star className="w-4 h-4 fill-primary text-primary" aria-hidden="true" />
+            <span className="font-semibold text-foreground" aria-hidden="true">{avgRating}</span>
           </div>
         )}
       </div>
 
       {isAuthenticated && !hasReviewed && (
         <form onSubmit={handleSubmit} className="bg-secondary/50 border border-border rounded-lg p-4 space-y-3">
-          <p className="text-sm font-medium text-foreground">Write a Review</p>
-          <div className="flex gap-1">
+          <p className="text-sm font-medium text-foreground" id="review-rating-label">Write a Review</p>
+          <div className="flex gap-1" role="radiogroup" aria-labelledby="review-rating-label">
             {[1, 2, 3, 4, 5].map(s => (
-              <button key={s} aria-label={`Rate ${s} ${s === 1 ? "star" : "stars"}`} aria-pressed={rating === s} className="flex h-11 w-11 items-center justify-center rounded-lg" type="button" onClick={() => setRating(s)}>
-                <Star className={`w-5 h-5 ${s <= rating ? "fill-primary text-primary" : "text-muted-foreground"}`} />
+              <button key={s} role="radio" aria-checked={rating === s} aria-label={`Rate ${s} ${s === 1 ? "star" : "stars"}`} className="flex h-11 w-11 items-center justify-center rounded-lg" type="button" onClick={() => setRating(s)}>
+                <Star className={`w-5 h-5 ${s <= rating ? "fill-primary text-primary" : "text-muted-foreground"}`} aria-hidden="true" />
               </button>
             ))}
           </div>
-          <textarea aria-label="Your review" value={comment} onChange={e => setComment(e.target.value)} rows={2} placeholder="Share your experience..."
+          <label htmlFor="review-comment" className="sr-only">Your review</label>
+          <textarea id="review-comment" value={comment} onChange={e => setComment(e.target.value)} rows={2} placeholder="Share your experience..."
             className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 resize-none" />
-          <Button type="submit" size="sm" className="gold-gradient text-primary-foreground" disabled={submitting}>
-            {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Review"}
+          <Button type="submit" size="sm" className="min-h-11 gold-gradient text-primary-foreground" disabled={submitting} aria-busy={submitting}>
+            {submitting ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : "Submit Review"}
           </Button>
         </form>
       )}
 
       {loading ? (
-        <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+        <div className="flex justify-center py-4" role="status" aria-label="Loading reviews"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-hidden="true" /></div>
       ) : reviews.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-4">No reviews yet. Be the first to review!</p>
       ) : (
@@ -102,13 +103,13 @@ const ProductReviews = ({ productId }: { productId: string }) => {
             <div key={r.id} className="bg-card border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-foreground">
+                  <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-foreground" aria-hidden="true">
                     {(r.reviewer_name || "U")[0]}
                   </div>
                   <span className="text-sm font-medium text-foreground">{r.reviewer_name || "Anonymous"}</span>
-                  <div className="flex gap-0.5">
+                  <div className="flex gap-0.5" role="img" aria-label={`Rated ${r.rating} out of 5 stars`}>
                     {[1, 2, 3, 4, 5].map(s => (
-                      <Star key={s} className={`w-3 h-3 ${s <= r.rating ? "fill-primary text-primary" : "text-muted-foreground/30"}`} />
+                      <Star key={s} className={`w-3 h-3 ${s <= r.rating ? "fill-primary text-primary" : "text-muted-foreground/30"}`} aria-hidden="true" />
                     ))}
                   </div>
                 </div>
@@ -116,7 +117,7 @@ const ProductReviews = ({ productId }: { productId: string }) => {
                   <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
                   {r.user_id === user?.id && (
                     <button type="button" aria-label="Delete your review" onClick={() => handleDelete(r.id)} className="flex h-11 w-11 items-center justify-center text-destructive hover:bg-destructive/10 rounded">
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>

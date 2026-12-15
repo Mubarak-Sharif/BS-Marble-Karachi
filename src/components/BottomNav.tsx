@@ -20,18 +20,19 @@ const BottomNav = () => {
       <div className="flex items-center justify-around h-16">
         {tabs.map(({ path, icon: Icon, label }) => {
           const active = path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
+          const ariaLabel = label === "Cart" && cartCount > 0 ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : undefined;
           return (
-            <Link key={path} to={path} aria-current={active ? "page" : undefined} className="flex min-h-11 min-w-11 justify-center flex-col items-center gap-0.5 relative group">
+            <Link key={path} to={path} aria-label={ariaLabel} aria-current={active ? "page" : undefined} className="flex min-h-11 min-w-11 justify-center flex-col items-center gap-0.5 relative group rounded-lg px-2">
               <div className="relative">
-                <Icon className={`w-5 h-5 transition-colors ${active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} />
+                <Icon className={`w-5 h-5 transition-colors ${active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} aria-hidden="true" />
                 {label === "Cart" && cartCount > 0 && (
-                  <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full gold-gradient text-[10px] font-bold flex items-center justify-center text-primary-foreground">
+                  <span aria-hidden="true" className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full gold-gradient text-[10px] font-bold flex items-center justify-center text-primary-foreground">
                     {cartCount}
                   </span>
                 )}
               </div>
               <span className={`text-[10px] transition-colors ${active ? "text-primary font-semibold" : "text-muted-foreground"}`}>{label}</span>
-              {active && <div className="absolute -top-px left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full gold-gradient" />}
+              {active && <div aria-hidden="true" className="absolute -top-px left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full gold-gradient" />}
             </Link>
           );
         })}

@@ -18,21 +18,29 @@ const ProductCard = ({ product }: { product: DbProduct }) => {
   const category = categories.find(c => c.id === product.category_id);
   const imgSrc = productImageMap[product.name] || product.primary_image_url || (product.gallery_image_urls?.[0]) || "/placeholder.svg";
   const price = Number(product.price_per_sqft);
+  const stockLabel = stockLabels[product.stock_status] || product.stock_status;
+  const linkLabel = price > 0
+    ? `${product.name}, Rs. ${price.toLocaleString()} per sqft, ${stockLabel}`
+    : `${product.name}, premium marble, rate ke liye rabta karein, ${stockLabel}`;
 
   return (
-    <Link to={`/product/${product.id}`} className="group block h-full">
+    <Link
+      to={`/product/${product.id}`}
+      aria-label={linkLabel}
+      className="group block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    >
       <div className="h-full bg-card border border-border rounded-xl overflow-hidden hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5">
-        <div className="relative aspect-[4/3] overflow-hidden stone-loading">
+        <div className="relative aspect-[4/3] overflow-hidden bg-secondary stone-loading">
           <FallbackImage
             src={imgSrc}
-            alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            alt={`${product.name} marble texture`}
+            className="w-full h-full [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-105"
           />
-          <Badge variant="outline" className={`absolute top-2 right-2 text-[10px] backdrop-blur-sm ${stockColors[product.stock_status] || ""}`}>
-            {stockLabels[product.stock_status] || product.stock_status}
+          <Badge variant="outline" aria-hidden="true" className={`absolute top-2 right-2 text-[10px] backdrop-blur-sm ${stockColors[product.stock_status] || ""}`}>
+            {stockLabel}
           </Badge>
           {product.featured && (
-            <Badge className="absolute top-2 left-2 gold-gradient text-primary-foreground text-[10px] border-0 shadow-md">Featured</Badge>
+            <Badge aria-hidden="true" className="absolute top-2 left-2 gold-gradient text-primary-foreground text-[10px] border-0 shadow-md">Featured</Badge>
           )}
         </div>
         <div className="p-3.5">
