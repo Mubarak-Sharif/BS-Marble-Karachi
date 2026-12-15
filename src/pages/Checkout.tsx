@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CheckCircle, MessageCircle, Loader2, Copy, CreditCard } from "lucide-react";
 import { generateOrderNumber } from "@/lib/supabase-api";
 import { useToast } from "@/hooks/use-toast";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const areas = ["Gulshan-e-Iqbal", "DHA", "Clifton", "North Nazimabad", "Korangi", "Malir", "Saddar", "PECHS", "Gulistan-e-Jauhar", "Other"];
 
@@ -51,6 +52,7 @@ const PaymentDetails = () => {
 };
 
 const Checkout = () => {
+  useDocumentTitle("Checkout | BS Marble Karachi");
   const { cart, clearCart } = useCart();
   const { products, settings } = useData();
   const { user, profile } = useAuth();
