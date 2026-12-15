@@ -11,9 +11,10 @@ describe("product presentation rules", () => {
   });
 
   it("includes the requested area in a premium rate enquiry without showing Rs 0", () => {
-    const message = new URL(getWhatsAppOrderUrl("Premium White", 0, 250)).searchParams.get("text");
+    const message = new URL(getWhatsAppOrderUrl("Premium White", 0, 250, " Lahore ")).searchParams.get("text");
     expect(message).toContain("Premium White");
     expect(message).toContain("Area: 250 sqft.");
+    expect(message).toContain("City: Lahore.");
     expect(message).not.toContain("Rs 0");
   });
 

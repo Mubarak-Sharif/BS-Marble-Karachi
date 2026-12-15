@@ -6,13 +6,14 @@ const whatsappUrl = (message: string) =>
 const formatNumber = (value: number) =>
   value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-export function getWhatsAppOrderUrl(name: string, pricePerSqft: number | string, areaSqft?: number): string {
+export function getWhatsAppOrderUrl(name: string, pricePerSqft: number | string, areaSqft?: number, city?: string): string {
   const price = Number(pricePerSqft);
   const area = Number(areaSqft);
   const areaDetail = Number.isFinite(area) && area > 0 ? ` Area: ${formatNumber(area)} sqft.` : "";
+  const cityDetail = city?.trim() ? ` City: ${city.trim()}.` : "";
   const message = price > 0
     ? `Assalam o Alaikum, I want to order ${name} (Rs ${price}/sqft).${areaDetail} Please share details.`
-    : `Assalam o Alaikum, mujhe ${name} premium marble ka rate chahiye.${areaDetail} Please rate aur details share kar dein.`;
+    : `Assalam o Alaikum, mujhe ${name} premium marble ka rate chahiye.${areaDetail}${cityDetail} Please rate aur details share kar dein.`;
   return whatsappUrl(message);
 }
 

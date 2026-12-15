@@ -79,12 +79,12 @@ const ProductReviews = ({ productId }: { productId: string }) => {
           <p className="text-sm font-medium text-foreground">Write a Review</p>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map(s => (
-              <button key={s} type="button" onClick={() => setRating(s)}>
+              <button key={s} aria-label={`Rate ${s} ${s === 1 ? "star" : "stars"}`} aria-pressed={rating === s} className="flex h-11 w-11 items-center justify-center rounded-lg" type="button" onClick={() => setRating(s)}>
                 <Star className={`w-5 h-5 ${s <= rating ? "fill-primary text-primary" : "text-muted-foreground"}`} />
               </button>
             ))}
           </div>
-          <textarea value={comment} onChange={e => setComment(e.target.value)} rows={2} placeholder="Share your experience..."
+          <textarea aria-label="Your review" value={comment} onChange={e => setComment(e.target.value)} rows={2} placeholder="Share your experience..."
             className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 resize-none" />
           <Button type="submit" size="sm" className="gold-gradient text-primary-foreground" disabled={submitting}>
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Review"}
@@ -115,7 +115,7 @@ const ProductReviews = ({ productId }: { productId: string }) => {
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</span>
                   {r.user_id === user?.id && (
-                    <button onClick={() => handleDelete(r.id)} className="text-destructive hover:bg-destructive/10 p-1 rounded">
+                    <button type="button" aria-label="Delete your review" onClick={() => handleDelete(r.id)} className="flex h-11 w-11 items-center justify-center text-destructive hover:bg-destructive/10 rounded">
                       <Trash2 className="w-3 h-3" />
                     </button>
                   )}

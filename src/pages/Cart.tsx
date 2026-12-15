@@ -3,11 +3,12 @@ import { Trash2, Plus, Minus, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import TopBar from "@/components/TopBar";
 import BottomNav from "@/components/BottomNav";
+import ProductCard from "@/components/ProductCard";
 import Footer from "@/components/Footer";
 import { useCart } from "@/contexts/CartContext";
 import { useData } from "@/contexts/DataContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { BUSINESS_WHATSAPP_NUMBER } from "@/lib/product-presentation";
+import { BUSINESS_WHATSAPP_NUMBER, getFeaturedProducts } from "@/lib/product-presentation";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const Cart = () => {
@@ -34,6 +35,10 @@ const Cart = () => {
         <Link to="/products"><Button className="gold-gradient text-primary-foreground">Browse Marble</Button></Link>
         <p className="mt-6 max-w-sm text-xs leading-relaxed text-muted-foreground">Delivery is available across Pakistan. Charges and timing are confirmed by city and quantity. <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Get WhatsApp help</a>.</p>
       </main>
+      <section aria-label="Featured priced marble" className="container mx-auto px-4 pb-10">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-heading text-2xl font-semibold">Start with a featured marble</h2><Link to="/calculator" className="inline-flex min-h-11 items-center text-sm text-primary">Estimate with the calculator →</Link></div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">{getFeaturedProducts(products.filter(p => Number(p.price_per_sqft) > 0)).map(p => <ProductCard key={p.id} product={p} />)}</div>
+      </section>
       <Footer />
       <BottomNav />
     </div>
@@ -56,16 +61,16 @@ const Cart = () => {
                     <h2 className="truncate font-heading text-lg font-semibold text-foreground">{item.product.name}</h2>
                     <p className="text-sm text-primary">Rs. {price.toLocaleString()}/sqft</p>
                     <div className="mt-2 flex items-center gap-2">
-                      <button type="button" aria-label={`Decrease ${item.product.name} quantity`} onClick={() => updateQuantity(item.productId, item.quantity - 5)} className="flex h-7 w-7 items-center justify-center rounded bg-secondary text-foreground"><Minus className="h-3 w-3" /></button>
+                      <button type="button" aria-label={`Decrease ${item.product.name} quantity`} onClick={() => updateQuantity(item.productId, item.quantity - 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Minus className="h-3 w-3" /></button>
                       <input type="number" aria-label={`${item.product.name} quantity in sqft`} value={item.quantity} onChange={event => updateQuantity(item.productId, Number(event.target.value))} min={1}
                         className="w-16 rounded border border-border bg-secondary px-2 py-1 text-center text-sm text-foreground outline-none" />
-                      <button type="button" aria-label={`Increase ${item.product.name} quantity`} onClick={() => updateQuantity(item.productId, item.quantity + 5)} className="flex h-7 w-7 items-center justify-center rounded bg-secondary text-foreground"><Plus className="h-3 w-3" /></button>
+                      <button type="button" aria-label={`Increase ${item.product.name} quantity`} onClick={() => updateQuantity(item.productId, item.quantity + 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Plus className="h-3 w-3" /></button>
                       <span className="text-xs text-muted-foreground">sqft</span>
                     </div>
                   </div>
                   <div className="flex flex-col items-end justify-between">
                     <p className="font-semibold text-foreground">Rs. {(price * item.quantity).toLocaleString()}</p>
-                    <button type="button" aria-label={`Remove ${item.product.name} from cart`} onClick={() => removeFromCart(item.productId)} className="text-destructive hover:text-destructive/80"><Trash2 className="h-4 w-4" /></button>
+                    <button type="button" aria-label={`Remove ${item.product.name} from cart`} onClick={() => removeFromCart(item.productId)} className="flex h-11 w-11 items-center justify-center text-destructive hover:text-destructive/80"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>
               );

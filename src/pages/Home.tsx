@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Search, MessageCircle, Sparkles, Calculator, ShoppingBag, ClipboardList } from "lucide-react";
 import { useState } from "react";
 import TopBar from "@/components/TopBar";
+import MobileContactBar from "@/components/MobileContactBar";
 import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
 import HomeTrustSections from "@/components/HomeTrustSections";
@@ -28,13 +29,13 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
+    <div className="min-h-screen bg-background with-contact-bar md:pb-0">
       <TopBar />
 
       {/* Hero */}
       <section className="relative px-4 py-12 md:py-20 overflow-hidden">
-        <img src={heroImage} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-90" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-background" />
+        <img src={heroImage} alt="" aria-hidden="true" loading="eager" {...{ fetchpriority: "high" }} decoding="async" className="absolute inset-0 w-full h-full object-cover opacity-90" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/65 via-background/40 to-background" />
         <div className="container mx-auto max-w-2xl text-center space-y-5 animate-fade-in relative">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium mx-auto">
             <Sparkles className="w-3 h-3" /> Premium Quality Stone
@@ -49,7 +50,7 @@ const Home = () => {
           <form onSubmit={handleSearch} className="flex gap-2 max-w-md mx-auto mt-6">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search marble by name, color..."
+              <input aria-label="Search marble" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search marble by name, color..."
                 className="w-full pl-10 pr-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 transition-shadow" />
             </div>
             <button type="submit" className="px-6 py-3 rounded-xl gold-gradient text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
@@ -79,7 +80,7 @@ const Home = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
               {activeCategories.map((cat, i) => (
                 <div key={cat.id} className="animate-fade-in" style={{ animationDelay: `${i * 80}ms` }}>
-                  <CategoryCard category={cat} />
+                  <CategoryCard category={cat} productCount={products.filter(p => p.category_id === cat.id && !(p.name.toLowerCase() === "ziarat white" && Number(p.price_per_sqft) === 250)).length} startingPrice={Math.min(...products.filter(p => p.category_id === cat.id && Number(p.price_per_sqft) > 0 && !(p.name.toLowerCase() === "ziarat white" && Number(p.price_per_sqft) === 250)).map(p => Number(p.price_per_sqft))) || null} />
                 </div>
               ))}
             </div>
@@ -98,11 +99,11 @@ const Home = () => {
             <Link to="/products" className="text-sm text-primary hover:underline font-medium">View All →</Link>
           </div>
           {loading ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="aspect-[4/3] rounded-xl" />)}
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
+              {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="aspect-[4/3] rounded-xl" />)}
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
               {featured.map((p, i) => (
                 <div key={p.id} className="animate-fade-in" style={{ animationDelay: `${i * 100}ms` }}>
                   <ProductCard product={p} />
@@ -142,11 +143,12 @@ const Home = () => {
 
       {whatsapp && (
         <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" aria-label="Contact BS Marble Karachi on WhatsApp"
-          className="fixed bottom-24 md:bottom-6 right-4 z-40 w-14 h-14 rounded-full bg-green-500 flex items-center justify-center shadow-xl shadow-green-500/30 hover:bg-green-600 hover:scale-110 transition-all duration-300">
+          className="hidden md:flex fixed bottom-24 md:bottom-6 right-4 z-40 w-14 h-14 rounded-full bg-green-500 flex items-center justify-center shadow-xl shadow-green-500/30 hover:bg-green-600 hover:scale-110 transition-all duration-300">
           <MessageCircle className="w-6 h-6 text-white" />
         </a>
       )}
 
+      <MobileContactBar whatsappHref={`https://wa.me/${whatsapp}`} />
       <BottomNav />
     </div>
   );

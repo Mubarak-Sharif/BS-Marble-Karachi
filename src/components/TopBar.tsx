@@ -70,7 +70,7 @@ const TopBar = () => {
             </Link>
           )}
 
-          <button type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="mobile-nav-menu" className="flex h-10 w-10 items-center justify-center text-foreground md:hidden" onClick={() => setMenuOpen(!menuOpen)}>
+          <button type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="mobile-nav-menu" className="flex h-11 w-11 items-center justify-center text-foreground md:hidden" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>

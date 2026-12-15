@@ -1,6 +1,9 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ShoppingCart, MessageCircle, Truck, CreditCard, Calculator as CalcIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import MobileContactBar from "@/components/MobileContactBar";
+import PremiumEnquiry from "@/components/PremiumEnquiry";
+import FallbackImage from "@/components/FallbackImage";
 import ProductReviews from "@/components/ProductReviews";
 import { Badge } from "@/components/ui/badge";
 import TopBar from "@/components/TopBar";
@@ -29,7 +32,6 @@ const ProductDetail = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [qty, setQty] = useState(10);
-  const [enquiryArea, setEnquiryArea] = useState(100);
   const [imgIdx, setImgIdx] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
 
@@ -105,7 +107,7 @@ const ProductDetail = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
+    <div className="min-h-screen bg-background with-contact-bar md:pb-0">
       <TopBar />
       <main className="container mx-auto px-4 py-4">
         <Breadcrumb className="mb-3">
@@ -123,9 +125,9 @@ const ProductDetail = () => {
         </Link>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-          <div className="space-y-3">
-            <div className="aspect-square overflow-hidden rounded-lg border border-border bg-secondary">
-              <img src={images[safeImgIdx]} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover" onError={() => markBroken(images[safeImgIdx])} />
+          <div className={`space-y-3 ${isPremiumEnquiry ? "order-2 lg:order-1" : ""}`}>
+            <div className={`aspect-[4/3] ${isPremiumEnquiry ? "max-h-60 lg:max-h-none" : ""} lg:aspect-square overflow-hidden rounded-2xl bg-secondary`}>
+              <FallbackImage key={images[safeImgIdx]} src={images[safeImgIdx]} alt={product.name} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
             </div>
             {images.length > 1 && (
               <div className="flex gap-2">
@@ -139,19 +141,21 @@ const ProductDetail = () => {
             )}
           </div>
 
-          <div className="space-y-5">
+          <div className={`space-y-5 ${isPremiumEnquiry ? "order-1 lg:order-2" : ""}`}>
             <div>
               <div className="mb-2 flex flex-wrap gap-2">
                 <Badge variant="outline" className="text-xs">{category?.name}</Badge>
                 <Badge variant="outline" className={`text-xs ${stockColors[product.stock_status] || ""}`}>{stockLabels[product.stock_status] || product.stock_status}</Badge>
               </div>
-              <h1 className="font-heading text-3xl font-bold text-foreground">{product.name}</h1>
+              <h1 className="font-heading text-3xl md:text-4xl font-bold text-foreground">{product.name}</h1>
               {isPremiumEnquiry ? (
                 <p className="mt-2 text-2xl font-bold text-primary">Rate ke liye rabta karein</p>
               ) : (
                 <p className="mt-2 text-2xl font-bold text-primary">Rs. {price.toLocaleString()}<span className="text-sm font-normal text-muted-foreground">/sqft</span></p>
               )}
             </div>
+
+            {isPremiumEnquiry && <PremiumEnquiry key={product.id} productName={product.name} />}
 
             {product.description && <p className="text-sm leading-relaxed text-muted-foreground">{product.description}</p>}
 
@@ -184,20 +188,9 @@ const ProductDetail = () => {
               </div>
             )}
 
-            {isPremiumEnquiry && (
-              <div className="rounded-lg border border-primary/20 bg-card p-4">
-                <label htmlFor="enquiry-area" className="text-sm font-medium text-foreground">Required area (sqft)</label>
-                <input id="enquiry-area" type="number" inputMode="decimal" value={enquiryArea} onChange={event => setEnquiryArea(parseAreaInput(event.target.value))} min={1}
-                  className="mt-2 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
-                <p className="mt-2 text-xs text-muted-foreground">This area will be included in your WhatsApp rate enquiry.</p>
-              </div>
-            )}
-
-            <Button asChild variant="outline" className="w-full gap-2 border-green-500/30 text-green-400 hover:bg-green-500/10">
-              <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft, isPremiumEnquiry ? enquiryArea : qty)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="h-4 w-4" /> {isPremiumEnquiry ? "Rate ke liye WhatsApp karein" : "Order on WhatsApp"}
-              </a>
-            </Button>
+            {!isPremiumEnquiry && <Button asChild variant="outline" className="min-h-12 w-full gap-2 border-primary/30 text-primary">
+              <a href={getWhatsAppOrderUrl(product.name, product.price_per_sqft, qty)} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" aria-hidden="true" />Order on WhatsApp</a>
+            </Button>}
 
             <div className="space-y-1.5">
               <Button asChild variant="outline" className="w-full gap-2 border-primary/30 text-foreground">
@@ -210,7 +203,7 @@ const ProductDetail = () => {
 
             <section aria-label="Delivery and payment summary" className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm">
               <div className="flex gap-3"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Delivery across Pakistan</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Delivery charges and time are confirmed on WhatsApp based on your city and quantity.</p></div></div>
-              <div className="flex gap-3 border-t border-border pt-3"><CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Payment and help</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Payment details are shown at checkout. WhatsApp help is available for rates and ordering.</p></div></div>
+              <div className="flex gap-3 pt-3"><CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-primary" /><div><h2 className="font-body font-semibold text-foreground">Payment and help</h2><p className="mt-1 text-xs leading-relaxed text-muted-foreground">Payment details are shown at checkout. WhatsApp help is available for rates and ordering.</p></div></div>
             </section>
           </div>
         </div>
@@ -233,6 +226,7 @@ const ProductDetail = () => {
         </div>
       </main>
       <Footer />
+      <MobileContactBar whatsappHref={isPremiumEnquiry ? "#premium-enquiry" : getWhatsAppOrderUrl(product.name, product.price_per_sqft, qty)} />
       <BottomNav />
     </div>
   );

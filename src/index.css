@@ -17,7 +17,7 @@
     --secondary: 0 0% 15%;
     --secondary-foreground: 0 0% 90%;
     --muted: 0 0% 18%;
-    --muted-foreground: 0 0% 55%;
+    --muted-foreground: 0 0% 67%;
     --accent: 43 74% 49%;
     --accent-foreground: 0 0% 7%;
     --destructive: 0 62% 50%;
@@ -87,3 +87,17 @@
 ::-webkit-scrollbar-track { background: hsl(0 0% 7%); }
 ::-webkit-scrollbar-thumb { background: hsl(0 0% 25%); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: hsl(43 74% 49%); }
+
+@layer base {
+  :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
+}
+@layer utilities {
+  .mobile-contact-bar { bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+  @media (max-width: 767px) {
+    .with-contact-bar { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
+  }
+  .stone-loading { background: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary) / .12), hsl(var(--muted))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

@@ -1,10 +1,9 @@
 # Current tasks
 
-- [ ] Improve catalog ordering, premium pricing, filters, headings, and image loading.
-- [ ] Add wastage and WhatsApp estimates to the calculator without zero-price estimates.
-- [ ] Improve premium product enquiries, specifications, breadcrumbs, and delivery guidance.
-- [ ] Add homepage trust, delivery, payment, and FAQ sections with truthful copy.
-- [ ] Add the shared customer footer, empty-cart guidance, accessibility labels, and page titles.
-- [ ] Run focused tests and browser checks for the 61-product catalog and requested flows.
+- [x] Add safe-area-aware mobile WhatsApp and Call actions on Home and product detail.
+- [x] Strengthen premium enquiries with required area and city.
+- [x] Polish cards, featured layout, image placeholders and accessibility.
+- [x] Add empty-cart featured priced suggestions and calculator link.
+- [x] Verify catalog, premium enquiry, calculator preselection, footer and mobile layout.
 
-Previous checkout/login work remains published. No database, price, payment, authentication, or catalog changes are planned for this batch.
+No data, prices, routes, authentication, checkout or admin logic changes.

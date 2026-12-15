@@ -122,7 +122,7 @@ const Products = () => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger aria-label="Filter by category" className="h-9 w-[155px] bg-card text-xs"><SelectValue placeholder="Category" /></SelectTrigger>
+              <SelectTrigger aria-label="Filter by category" className="h-11 w-[155px] bg-card text-xs"><SelectValue placeholder="Category" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories ({visibleProducts.length})</SelectItem>
                 {categories.filter(category => category.is_active).map(category => {
@@ -132,21 +132,21 @@ const Products = () => {
               </SelectContent>
             </Select>
             <Select value={effectiveColorFilter} onValueChange={setColorFilter}>
-              <SelectTrigger aria-label="Filter by color" className="h-9 w-[140px] bg-card text-xs"><SelectValue placeholder="Color" /></SelectTrigger>
+              <SelectTrigger aria-label="Filter by color" className="h-11 w-[140px] bg-card text-xs"><SelectValue placeholder="Color" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Colors</SelectItem>
                 {colors.map(({ value, count }) => <SelectItem key={value} value={value}>{value} ({count})</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={effectiveUsageFilter} onValueChange={setUsageFilter}>
-              <SelectTrigger aria-label="Filter by usage" className="h-9 w-[140px] bg-card text-xs"><SelectValue placeholder="Usage" /></SelectTrigger>
+              <SelectTrigger aria-label="Filter by usage" className="h-11 w-[140px] bg-card text-xs"><SelectValue placeholder="Usage" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Usage</SelectItem>
                 {usages.map(({ value, count }) => <SelectItem key={value} value={value}>{value} ({count})</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={value => setSortBy(value as CatalogSort)}>
-              <SelectTrigger aria-label="Sort products" className="h-9 w-[160px] bg-card text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Sort products" className="h-11 w-[160px] bg-card text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="featured">Featured & priced first</SelectItem>
                 <SelectItem value="price-asc">Price: Low to High</SelectItem>
