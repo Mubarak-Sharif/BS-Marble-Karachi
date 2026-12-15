@@ -128,9 +128,9 @@ const Products = () => {
               className="w-full rounded-lg border border-border bg-secondary py-2.5 pl-10 pr-4 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger aria-label="Filter by category" className="h-11 w-[155px] bg-card text-xs"><SelectValue placeholder="Category" /></SelectTrigger>
+              <SelectTrigger aria-label="Filter by category" className="h-11 w-full bg-card text-xs sm:w-[155px]"><SelectValue placeholder="Category" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories ({visibleProducts.length})</SelectItem>
                 {categories.filter(category => category.is_active).map(category => {
@@ -140,28 +140,28 @@ const Products = () => {
               </SelectContent>
             </Select>
             <Select value={effectiveColorFilter} onValueChange={setColorFilter}>
-              <SelectTrigger aria-label="Filter by color" className="h-11 w-[140px] bg-card text-xs"><SelectValue placeholder="Color" /></SelectTrigger>
+              <SelectTrigger aria-label="Filter by color" className="h-11 w-full bg-card text-xs sm:w-[140px]"><SelectValue placeholder="Color" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Colors</SelectItem>
                 {colors.map(({ value, count }) => <SelectItem key={value} value={value}>{value} ({count})</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={effectiveUsageFilter} onValueChange={setUsageFilter}>
-              <SelectTrigger aria-label="Filter by usage" className="h-11 w-[140px] bg-card text-xs"><SelectValue placeholder="Usage" /></SelectTrigger>
+              <SelectTrigger aria-label="Filter by usage" className="h-11 w-full bg-card text-xs sm:w-[140px]"><SelectValue placeholder="Usage" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Usage</SelectItem>
                 {usages.map(({ value, count }) => <SelectItem key={value} value={value}>{value} ({count})</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={value => setSortBy(value as CatalogSort)}>
-              <SelectTrigger aria-label="Sort products" className="h-11 w-[160px] bg-card text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Sort products" className="h-11 w-full bg-card text-xs sm:w-[160px]"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="featured">Featured & priced first</SelectItem>
                 <SelectItem value="price-asc">Price: Low to High</SelectItem>
                 <SelectItem value="price-desc">Price: High to Low</SelectItem>
               </SelectContent>
             </Select>
-            <div className="flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3">
+            <div className="flex h-11 w-full items-center gap-2 rounded-md border border-border bg-card px-3 sm:h-9 sm:w-auto">
               <Switch id="priced-only" checked={pricedOnly} onCheckedChange={setPricedOnly} aria-label="Show priced products only" />
               <label htmlFor="priced-only" className="cursor-pointer whitespace-nowrap text-xs text-foreground">Priced only</label>
             </div>

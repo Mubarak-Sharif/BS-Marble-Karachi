@@ -96,24 +96,24 @@ const Calculator = () => {
           <h1 className="font-heading text-3xl font-bold text-foreground">Marble Calculator</h1>
         </div>
 
-        <div className="space-y-4 rounded-lg border border-border bg-card p-6">
+        <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:p-6">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="calculator-length" className="text-sm text-muted-foreground">Length (ft)</label>
               <div className="mt-1 flex gap-2">
                 <input id="calculator-length" type="number" inputMode="decimal" value={length} onChange={event => setLength(event.target.value)} min={0} placeholder="12" aria-label="Length in feet"
-                  className="w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                  className="min-w-0 flex-1 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
                 <input id="calculator-length-inches" type="number" inputMode="decimal" value={lengthInches} onChange={event => setLengthInches(event.target.value)} min={0} max={11} placeholder="in" aria-label="Extra length in inches, optional"
-                  className="w-20 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                  className="w-16 shrink-0 rounded-lg border border-border bg-secondary px-2 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 sm:w-20 sm:px-3" />
               </div>
             </div>
             <div>
               <label htmlFor="calculator-width" className="text-sm text-muted-foreground">Width (ft)</label>
               <div className="mt-1 flex gap-2">
                 <input id="calculator-width" type="number" inputMode="decimal" value={width} onChange={event => setWidth(event.target.value)} min={0} placeholder="10" aria-label="Width in feet"
-                  className="w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                  className="min-w-0 flex-1 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
                 <input id="calculator-width-inches" type="number" inputMode="decimal" value={widthInches} onChange={event => setWidthInches(event.target.value)} min={0} max={11} placeholder="in" aria-label="Extra width in inches, optional"
-                  className="w-20 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                  className="w-16 shrink-0 rounded-lg border border-border bg-secondary px-2 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 sm:w-20 sm:px-3" />
               </div>
             </div>
           </div>

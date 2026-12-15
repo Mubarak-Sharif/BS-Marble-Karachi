@@ -70,12 +70,12 @@ const Home = () => {
             Granite, Ziarat White, Onyx & more delivered across Pakistan
           </p>
           <form onSubmit={handleSearch} className="flex gap-2 max-w-md mx-auto mt-6">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <input aria-label="Search marble" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder="Search marble by name, color..."
-                className="w-full pl-10 pr-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 transition-shadow" />
+                className="w-full min-w-0 pl-10 pr-4 py-3 rounded-xl bg-card border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 transition-shadow" />
             </div>
-            <button type="submit" className="px-6 py-3 rounded-xl gold-gradient text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
+            <button type="submit" className="shrink-0 px-4 py-3 rounded-xl sm:px-6 gold-gradient text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
               Search
             </button>
           </form>

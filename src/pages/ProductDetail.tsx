@@ -162,7 +162,7 @@ const ProductDetail = () => {
             {product.usage && (
               <div>
                 <p className="mb-2 text-sm text-muted-foreground">Usage:</p>
-                <Badge variant="secondary" className="text-xs">{product.usage}</Badge>
+                <Badge variant="secondary" className="h-auto whitespace-normal py-1 text-left text-xs leading-snug">{product.usage}</Badge>
               </div>
             )}
 
