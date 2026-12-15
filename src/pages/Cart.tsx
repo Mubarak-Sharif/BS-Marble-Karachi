@@ -19,7 +19,7 @@ const Cart = () => {
   const items = cart.map(cartItem => {
     const product = products.find(item => item.id === cartItem.productId);
     return product ? { ...cartItem, product } : null;
-  }).filter(Boolean) as { productId: string; quantity: number; product: typeof products[0] }[];
+  }).filter(item => item !== null && Number(item.product.price_per_sqft) > 0) as { productId: string; quantity: number; product: typeof products[0] }[];
 
   const subtotal = items.reduce((sum, item) => sum + Number(item.product.price_per_sqft) * item.quantity, 0);
   const whatsapp = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;

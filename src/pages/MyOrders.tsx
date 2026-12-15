@@ -7,6 +7,7 @@ import { useOrders } from "@/contexts/OrderContext";
 import { ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const statusColors: Record<string, string> = {
   PENDING: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
@@ -17,6 +18,7 @@ const statusColors: Record<string, string> = {
 };
 
 const MyOrders = () => {
+  useDocumentTitle("My Orders | BS Marble Karachi");
   const { orders, loading, error } = useOrders();
 
   // TODO: When auth is added, filter by current user's orders

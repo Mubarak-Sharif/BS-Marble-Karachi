@@ -14,6 +14,13 @@ const formatNumber = (value: number) => value.toLocaleString("en-US", { maximumF
 
 const Calculator = () => {
   const { products } = useData();
+  const sortedProducts = [...products].sort((a, b) => {
+    const pa = Number(a.price_per_sqft), pb = Number(b.price_per_sqft);
+    if (pa > 0 && pb <= 0) return -1;
+    if (pa <= 0 && pb > 0) return 1;
+    if (pa > 0 && pb > 0) return pa - pb;
+    return a.name.localeCompare(b.name);
+  });
   const [length, setLength] = useState("");
   const [width, setWidth] = useState("");
   const [rooms, setRooms] = useState("1");
@@ -85,7 +92,7 @@ const Calculator = () => {
               <SelectTrigger id="calculator-product" aria-label="Select marble for estimate" className="mt-1 bg-secondary"><SelectValue placeholder="Choose marble" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Choose a marble</SelectItem>
-                {products.map(product => (
+                {sortedProducts.map(product => (
                   <SelectItem key={product.id} value={product.id}>
                     {product.name} — {Number(product.price_per_sqft) > 0 ? `Rs. ${Number(product.price_per_sqft).toLocaleString()}/sqft` : "Rate ke liye rabta karein"}
                   </SelectItem>

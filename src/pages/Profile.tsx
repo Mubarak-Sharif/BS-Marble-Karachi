@@ -7,8 +7,10 @@ import Footer from "@/components/Footer";
 import RoleBadge from "@/components/RoleBadge";
 import { useAuth } from "@/contexts/AuthContext";
 import { LogOut, Edit, Loader2 } from "lucide-react";
+import { useDocumentTitle } from "@/hooks/use-document-title";
 
 const Profile = () => {
+  useDocumentTitle("Profile | BS Marble Karachi");
   const { profile, user, isAuthenticated, logout, updateProfile, loading } = useAuth();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile?.full_name || "");
