@@ -14,7 +14,8 @@ const formatNumber = (value: number) => value.toLocaleString("en-US", { maximumF
 
 const Calculator = () => {
   const { products } = useData();
-  const sortedProducts = [...products].sort((a, b) => {
+  const visibleProducts = products.filter(product => product.name.toLowerCase() !== "ziarat white" || Number(product.price_per_sqft) !== 250);
+  const sortedProducts = [...visibleProducts].sort((a, b) => {
     const pa = Number(a.price_per_sqft), pb = Number(b.price_per_sqft);
     if (pa > 0 && pb <= 0) return -1;
     if (pa <= 0 && pb > 0) return 1;
@@ -28,7 +29,7 @@ const Calculator = () => {
   const [productId, setProductId] = useState("none");
   useDocumentTitle("Marble Calculator | BS Marble Karachi");
 
-  const selectedProduct = products.find(product => product.id === productId);
+  const selectedProduct = visibleProducts.find(product => product.id === productId);
   const estimate = calculateMarbleEstimate({
     length,
     width,
