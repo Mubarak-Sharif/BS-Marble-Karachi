@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Phone } from "lucide-react";
 import { useData } from "@/contexts/DataContext";
 import { BUSINESS_WHATSAPP_NUMBER } from "@/lib/product-presentation";
 
@@ -36,8 +36,17 @@ const Footer = () => {
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             Chat on WhatsApp
           </a>
+          <p className="mt-2">
+            <a href="tel:+923405169129" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              0340 5169129
+            </a>
+          </p>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Ask about rates, quantities and delivery before placing your order.</p>
         </div>
+      </div>
+      <div className="container mx-auto mt-8 border-t border-border pt-6 text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} BS Marble Karachi. All rights reserved.
       </div>
     </footer>
   );
