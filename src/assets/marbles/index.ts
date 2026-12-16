@@ -28,6 +28,12 @@ import lohiMediumTavera from "./lohi-medium-tavera.jpg";
 import makhiDanaVerona from "./makhi-dana-verona.jpg";
 import crystalPlainVerona from "./crystal-plain-verona.jpg";
 import fishGrey from "./fish-grey.jpg";
+import veronaPlainSupreme from "./verona-plain-supreme.jpg";
+import veronaCrystalPlain from "./verona-crystal-plain.jpg";
+import veronaJaalCrystal from "./verona-jaal-crystal.jpg";
+import veronaHalkaDabba from "./verona-halka-dabba.jpg";
+import veronaDabba from "./verona-dabba.jpg";
+import veronaMakhiDabba from "./verona-makhi-dabba.jpg";
 
 // Premium marble images (Dec 14, rate ke liye rabta karein)
 import pandaWhite from "./panda-white.jpg";
@@ -103,6 +109,12 @@ export const productImageMap: Record<string, string> = {
   "Makhi Dana Verona": makhiDanaVerona,
   "Crystal Plain Verona": crystalPlainVerona,
   "Fish Grey": fishGrey,
+  "Verona Plain Supreme": veronaPlainSupreme,
+  "Verona Crystal Plain": veronaCrystalPlain,
+  "Verona Jaal Crystal": veronaJaalCrystal,
+  "Verona Halka Dabba": veronaHalkaDabba,
+  "Verona Dabba": veronaDabba,
+  "Verona Makhi Dabba": veronaMakhiDabba,
   "Panda White": pandaWhite,
   "Nova Kalkatta": novaKalkatta,
   "Roxne Yellow": roxneYellow,
