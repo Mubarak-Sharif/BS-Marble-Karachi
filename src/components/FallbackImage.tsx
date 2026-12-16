@@ -4,7 +4,7 @@ interface FallbackImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallback?: string;
 }
 
-const FallbackImage = ({ src, alt, fallback = "/placeholder.svg", className, fetchPriority, loading, onLoad, onError, ...props }: FallbackImageProps) => {
+const FallbackImage = ({ src, alt, fallback = "/placeholder.svg", className, fetchPriority, loading, decoding = "async", onLoad, onError, ...props }: FallbackImageProps) => {
   const [imgSrc, setImgSrc] = useState(src);
   const [hasError, setHasError] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -37,7 +37,7 @@ const FallbackImage = ({ src, alt, fallback = "/placeholder.svg", className, fet
     <span className={`relative block overflow-hidden bg-secondary stone-loading ${className || ""}`}>
       {!loaded && (
         <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-secondary">
-          <span className="animate-pulse rounded-full bg-card/80 px-3 py-1 text-[10px] tracking-widest text-primary">BS MARBLE</span>
+          <span className="animate-pulse text-[8px] font-medium tracking-[0.2em] text-muted-foreground/60">BS MARBLE</span>
         </span>
       )}
       <img
@@ -48,7 +48,7 @@ const FallbackImage = ({ src, alt, fallback = "/placeholder.svg", className, fet
         onError={handleError}
         onLoad={handleLoad}
         loading={loading || "lazy"}
-        decoding="async"
+        decoding={decoding}
         {...(fetchPriority ? { fetchpriority: fetchPriority } : {})}
         {...props}
       />

@@ -13,7 +13,7 @@ const stockColors: Record<string, string> = {
 
 const stockLabels: Record<string, string> = { IN_STOCK: "In Stock", LIMITED: "Limited", OUT_OF_STOCK: "Out of Stock" };
 
-const ProductCard = ({ product }: { product: DbProduct }) => {
+const ProductCard = ({ product, priority = false }: { product: DbProduct; priority?: boolean }) => {
   const { categories } = useData();
   const category = categories.find(c => c.id === product.category_id);
   const imgSrc = productImageMap[product.name] || product.primary_image_url || (product.gallery_image_urls?.[0]) || "/placeholder.svg";
@@ -34,6 +34,9 @@ const ProductCard = ({ product }: { product: DbProduct }) => {
           <FallbackImage
             src={imgSrc}
             alt={`${product.name} marble texture`}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "low"}
+            decoding="async"
             className="w-full h-full [&_img]:transition-transform [&_img]:duration-700 group-hover:[&_img]:scale-105"
           />
           <Badge variant="outline" aria-hidden="true" className={`absolute right-1.5 top-1.5 max-w-[52%] truncate px-1.5 py-0 text-[9px] font-semibold leading-4 shadow-md sm:right-2 sm:top-2 sm:px-2 sm:py-0.5 sm:text-[10px] ${stockColors[product.stock_status] || "bg-zinc-800 text-white border-zinc-700"}`}>
