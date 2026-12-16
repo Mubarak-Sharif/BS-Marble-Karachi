@@ -131,7 +131,7 @@ const Home = () => {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-4">
               {featured.map((p, i) => (
                 <div key={p.id} className="animate-fade-in" style={{ animationDelay: `${i * 100}ms` }}>
-                  <ProductCard product={p} />
+                  <ProductCard product={p} priority={i < 4} />
                 </div>
               ))}
             </div>

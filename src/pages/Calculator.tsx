@@ -99,21 +99,33 @@ const Calculator = () => {
         <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:p-6">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="calculator-length" className="text-sm text-muted-foreground">Length (ft)</label>
+              <label htmlFor="calculator-length" className="text-sm text-muted-foreground">Length (ft + in)</label>
               <div className="mt-1 flex gap-2">
-                <input id="calculator-length" type="number" inputMode="decimal" value={length} onChange={event => setLength(event.target.value)} min={0} placeholder="12" aria-label="Length in feet"
-                  className="min-w-0 flex-1 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
-                <input id="calculator-length-inches" type="number" inputMode="decimal" value={lengthInches} onChange={event => setLengthInches(event.target.value)} min={0} max={11} placeholder="in" aria-label="Extra length in inches, optional"
-                  className="w-16 shrink-0 rounded-lg border border-border bg-secondary px-2 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 sm:w-20 sm:px-3" />
+                <div className="relative min-w-0 flex-1">
+                  <input id="calculator-length" type="number" inputMode="decimal" value={length} onChange={event => setLength(event.target.value)} min={0} placeholder="12" aria-label="Length in feet"
+                    className="w-full min-w-0 rounded-lg border border-border bg-secondary py-2.5 pl-3 pr-9 text-sm text-foreground outline-none [appearance:textfield] focus:ring-2 focus:ring-primary/30 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-foreground/70">ft</span>
+                </div>
+                <div className="relative w-[4.5rem] shrink-0 sm:w-20">
+                  <input id="calculator-length-inches" type="number" inputMode="decimal" value={lengthInches} onChange={event => setLengthInches(event.target.value)} min={0} max={11} placeholder="0" aria-label="Extra length in inches, optional"
+                    className="w-full rounded-lg border border-border bg-secondary py-2.5 pl-2.5 pr-8 text-sm text-foreground outline-none [appearance:textfield] focus:ring-2 focus:ring-primary/30 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-foreground/70">in</span>
+                </div>
               </div>
             </div>
             <div>
-              <label htmlFor="calculator-width" className="text-sm text-muted-foreground">Width (ft)</label>
+              <label htmlFor="calculator-width" className="text-sm text-muted-foreground">Width (ft + in)</label>
               <div className="mt-1 flex gap-2">
-                <input id="calculator-width" type="number" inputMode="decimal" value={width} onChange={event => setWidth(event.target.value)} min={0} placeholder="10" aria-label="Width in feet"
-                  className="min-w-0 flex-1 rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
-                <input id="calculator-width-inches" type="number" inputMode="decimal" value={widthInches} onChange={event => setWidthInches(event.target.value)} min={0} max={11} placeholder="in" aria-label="Extra width in inches, optional"
-                  className="w-16 shrink-0 rounded-lg border border-border bg-secondary px-2 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30 sm:w-20 sm:px-3" />
+                <div className="relative min-w-0 flex-1">
+                  <input id="calculator-width" type="number" inputMode="decimal" value={width} onChange={event => setWidth(event.target.value)} min={0} placeholder="10" aria-label="Width in feet"
+                    className="w-full min-w-0 rounded-lg border border-border bg-secondary py-2.5 pl-3 pr-9 text-sm text-foreground outline-none [appearance:textfield] focus:ring-2 focus:ring-primary/30 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-foreground/70">ft</span>
+                </div>
+                <div className="relative w-[4.5rem] shrink-0 sm:w-20">
+                  <input id="calculator-width-inches" type="number" inputMode="decimal" value={widthInches} onChange={event => setWidthInches(event.target.value)} min={0} max={11} placeholder="0" aria-label="Extra width in inches, optional"
+                    className="w-full rounded-lg border border-border bg-secondary py-2.5 pl-2.5 pr-8 text-sm text-foreground outline-none [appearance:textfield] focus:ring-2 focus:ring-primary/30 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-foreground/70">in</span>
+                </div>
               </div>
             </div>
           </div>

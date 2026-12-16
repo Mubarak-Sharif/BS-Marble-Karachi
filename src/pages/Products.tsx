@@ -178,7 +178,7 @@ const Products = () => {
             <p className="mb-4 text-xs text-muted-foreground" aria-live="polite">{filtered.length} {filtered.length === 1 ? "product" : "products"} found</p>
             {filtered.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-                {filtered.map(product => <ProductCard key={product.id} product={product} />)}
+                {filtered.map((product, index) => <ProductCard key={product.id} product={product} priority={index < 8} />)}
               </div>
             ) : (
               <div className="py-16 text-center">
