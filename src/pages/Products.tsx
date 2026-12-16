@@ -78,7 +78,7 @@ const Products = () => {
       : "all";
   const selectedCategory = categories.find(category => category.id === categoryFilter);
   const heading = selectedCategory?.name || "All Products";
-  useDocumentTitle(`${heading} | BS Marble Karachi`);
+  useDocumentTitle(`${heading} | BS Marble Karachi`, { description: `${heading} marble rates per sqft, pictures ke saath. Premium marble rate ke liye WhatsApp par rabta karein. Delivery across Pakistan.`, path: "/products" });
 
   const filtered = useMemo(() => {
     let result = visibleProducts;

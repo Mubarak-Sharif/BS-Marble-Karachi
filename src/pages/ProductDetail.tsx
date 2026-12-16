@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ShoppingCart, MessageCircle, Truck, CreditCard, Calculator as CalcIcon } from "lucide-react";
+import { ArrowLeft, ShoppingCart, MessageCircle, Truck, CreditCard, Calculator as CalcIcon, X, ZoomIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MobileContactBar from "@/components/MobileContactBar";
 import PremiumEnquiry from "@/components/PremiumEnquiry";
@@ -13,7 +13,7 @@ import ProductCard from "@/components/ProductCard";
 import { useData } from "@/contexts/DataContext";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { productImageMap } from "@/assets/marbles";
@@ -35,7 +35,31 @@ const ProductDetail = () => {
   const [imgIdx, setImgIdx] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
   const product = products.find(item => item.id === id);
-  useDocumentTitle(`${product?.name || "Product"} | BS Marble Karachi`);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const metaPrice = Number(product?.price_per_sqft);
+  useDocumentTitle(`${product?.name || "Product"} | BS Marble Karachi`, {
+    description: product
+      ? `${product.name} marble${metaPrice > 0 ? ` Rs. ${metaPrice.toLocaleString()}/sqft` : ", rate ke liye rabta karein"}. ${product.description || "Delivery across Pakistan, WhatsApp par order karein."}`.slice(0, 160)
+      : undefined,
+    path: product ? `/product/${product.id}` : undefined,
+    type: "product",
+    jsonLd: product ? {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      description: product.description || `${product.name} marble, delivered across Pakistan.`,
+      category: categories.find(item => item.id === product.category_id)?.name,
+      brand: { "@type": "Brand", name: "BS Marble Karachi" },
+      ...(metaPrice > 0 ? { offers: { "@type": "Offer", priceCurrency: "PKR", price: metaPrice, availability: product.stock_status === "OUT_OF_STOCK" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", url: `https://bsmarble.netlify.app/product/${product.id}` } } : {}),
+    } : null,
+  });
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setLightboxOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [lightboxOpen]);
 
   if (loading) return (
     <div className="min-h-screen bg-background">
@@ -119,9 +143,11 @@ const ProductDetail = () => {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div className={`space-y-3 ${isPremiumEnquiry ? "order-2 lg:order-1" : ""}`}>
-            <div className={`aspect-[4/3] ${isPremiumEnquiry ? "max-h-60 lg:max-h-none" : ""} lg:aspect-square overflow-hidden rounded-2xl bg-secondary`}>
-              <FallbackImage key={images[safeImgIdx]} src={images[safeImgIdx]} alt={product.name} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
-            </div>
+            <button type="button" onClick={() => setLightboxOpen(true)} aria-label={`${product.name} picture bari karke dekhein`}
+              className={`group relative block w-full aspect-[4/3] ${isPremiumEnquiry ? "max-h-60 lg:max-h-none" : ""} lg:aspect-square overflow-hidden rounded-2xl bg-secondary cursor-zoom-in`}>
+              <FallbackImage key={images[safeImgIdx]} src={images[safeImgIdx]} alt={`${product.name} marble texture`} loading="eager" fetchPriority="high" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/70 px-3 py-1.5 text-xs font-medium text-white"><ZoomIn className="h-3.5 w-3.5" aria-hidden="true" /> Bari picture</span>
+            </button>
             {images.length > 1 && (
               <div className="flex gap-2" role="group" aria-label={`${product.name} images`}>
                 {images.map((image, index) => (
@@ -218,6 +244,19 @@ const ProductDetail = () => {
           <ProductReviews productId={product.id} />
         </div>
       </main>
+
+      {lightboxOpen && (
+        <div role="dialog" aria-modal="true" aria-label={`${product.name} bari picture`} onClick={() => setLightboxOpen(false)}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black/95 p-4 animate-in fade-in duration-200">
+          <button type="button" autoFocus onClick={() => setLightboxOpen(false)} aria-label="Picture band karein"
+            className="absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">
+            <X className="h-6 w-6" aria-hidden="true" />
+          </button>
+          <img src={images[safeImgIdx]} alt={`${product.name} marble texture`} onClick={event => event.stopPropagation()}
+            className="max-h-[82vh] w-auto max-w-full rounded-xl object-contain animate-in zoom-in-95 duration-200" />
+          <p className="mt-4 text-center text-sm font-medium text-white">{product.name}{isPremiumEnquiry ? " · Rate ke liye rabta karein" : ` · Rs. ${price.toLocaleString()}/sqft`}</p>
+        </div>
+      )}
 
       <Footer />
       <MobileContactBar whatsappHref={isPremiumEnquiry ? "#premium-enquiry" : getWhatsAppOrderUrl(product.name, product.price_per_sqft, qty)} />

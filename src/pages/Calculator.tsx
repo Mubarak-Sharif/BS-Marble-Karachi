@@ -36,7 +36,7 @@ const Calculator = () => {
   const [wastage, setWastage] = useState("10");
   const [productId, setProductId] = useState(requestedProductId || "none");
 
-  useDocumentTitle("Marble Calculator | BS Marble Karachi");
+  useDocumentTitle("Marble Calculator | BS Marble Karachi", { description: "Free marble area calculator: room size feet aur inches mein dalen, wastage ke saath total sqft aur estimated cost nikaalen.", path: "/calculator" });
 
   const preselectApplied = useRef(false);
   useEffect(() => {

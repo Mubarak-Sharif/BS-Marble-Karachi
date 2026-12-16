@@ -19,7 +19,7 @@ const isHiddenDuplicate = (name: string, price: number) =>
 
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
-  useDocumentTitle("BS Marble Karachi | Marble & Granite Across Pakistan");
+  useDocumentTitle("BS Marble Karachi | Marble & Granite Across Pakistan", { path: "/" });
   const navigate = useNavigate();
   const { products, categories, settings, loading, error } = useData();
   // Featured guard: priced, in stock, and never the hidden old Ziarat White row.

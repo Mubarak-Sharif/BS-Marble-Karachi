@@ -10,7 +10,7 @@ import { useDocumentTitle } from "@/hooks/use-document-title";
 const Categories = () => {
   const { categories, products, loading, error } = useData();
   const active = categories.filter(category => category.is_active);
-  useDocumentTitle("Marble Categories | BS Marble Karachi");
+  useDocumentTitle("Marble Categories | BS Marble Karachi", { description: "Pakistani marble, granite, onyx, travertine, Verona, Ziarat and premium marble categories with rates per sqft, delivered across Pakistan.", path: "/categories" });
 
   // Same visibility guard as Products/Calculator: the old hidden Ziarat White
   // Rs 250 row must not affect counts or the starting rate.
