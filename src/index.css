@@ -92,6 +92,13 @@
   :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
 }
 @layer utilities {
+  /* Short pages (e.g. My Orders with no orders): the min-h-screen wrapper is
+     taller than TopBar + content + Footer, leaving a blank band below the
+     copyright line. Make the wrapper a flex column and push the footer to
+     the bottom; on long pages the auto margin collapses to 0. Pages without
+     a footer (Login, Profile loading) are untouched. */
+  div.min-h-screen:has(> footer) { display: flex; flex-direction: column; }
+  div.min-h-screen:has(> footer) > footer { margin-top: auto; }
   .mobile-contact-bar { bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
   @media (max-width: 767px) {
     .with-contact-bar { padding-bottom: 0; }
