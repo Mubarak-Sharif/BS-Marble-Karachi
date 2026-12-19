@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { productImageMap } from "@/assets/marbles";
 import { getWhatsAppOrderUrl } from "@/lib/product-presentation";
+import { productSlug } from "@/lib/product-slug";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
@@ -34,14 +35,22 @@ const ProductDetail = () => {
   const [qty, setQty] = useState(10);
   const [imgIdx, setImgIdx] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
-  const product = products.find(item => item.id === id);
+  // Accept both old UUID links and new readable slug links
+  // (/product/ziarat-white). The hidden old Ziarat White Rs 250 row
+  // must never resolve, same guard as Products/Calculator/Home.
+  const visibleProducts = products.filter(
+    item => !(item.name.toLowerCase() === "ziarat white" && Number(item.price_per_sqft) === 250)
+  );
+  const product =
+    visibleProducts.find(item => item.id === id) ||
+    visibleProducts.find(item => productSlug(item.name) === id);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const metaPrice = Number(product?.price_per_sqft);
   useDocumentTitle(`${product?.name || "Product"} | BS Marble Karachi`, {
     description: product
       ? `${product.name} marble${metaPrice > 0 ? ` Rs. ${metaPrice.toLocaleString()}/sqft` : ", rate ke liye rabta karein"}. ${product.description || "Delivery across Pakistan, WhatsApp par order karein."}`.slice(0, 160)
       : undefined,
-    path: product ? `/product/${product.id}` : undefined,
+    path: product ? `/product/${productSlug(product.name)}` : undefined,
     type: "product",
     jsonLd: product ? {
       "@context": "https://schema.org",
@@ -50,7 +59,7 @@ const ProductDetail = () => {
       description: product.description || `${product.name} marble, delivered across Pakistan.`,
       category: categories.find(item => item.id === product.category_id)?.name,
       brand: { "@type": "Brand", name: "BS Marble Karachi" },
-      ...(metaPrice > 0 ? { offers: { "@type": "Offer", priceCurrency: "PKR", price: metaPrice, availability: product.stock_status === "OUT_OF_STOCK" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", url: `https://bsmarble.netlify.app/product/${product.id}` } } : {}),
+      ...(metaPrice > 0 ? { offers: { "@type": "Offer", priceCurrency: "PKR", price: metaPrice, availability: product.stock_status === "OUT_OF_STOCK" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", url: `https://bsmarble.netlify.app/product/${productSlug(product.name)}` } } : {}),
     } : null,
   });
   useEffect(() => {
