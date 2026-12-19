@@ -4,6 +4,7 @@ import { useData } from "@/contexts/DataContext";
 import { Badge } from "@/components/ui/badge";
 import FallbackImage from "@/components/FallbackImage";
 import { productImageMap } from "@/assets/marbles";
+import { productSlug } from "@/lib/product-slug";
 
 const stockColors: Record<string, string> = {
   IN_STOCK: "bg-green-700 text-white border-green-600",
@@ -25,7 +26,7 @@ const ProductCard = ({ product, priority = false }: { product: DbProduct; priori
 
   return (
     <Link
-      to={`/product/${product.id}`}
+      to={`/product/${productSlug(product.name)}`}
       aria-label={linkLabel}
       className="group block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
