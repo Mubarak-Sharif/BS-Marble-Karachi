@@ -208,17 +208,42 @@ export interface CreateOrderInput {
 
 export async function createOrderWithItems(input: CreateOrderInput): Promise<DbOrder> {
   const { items, ...orderData } = input;
+  // Preferred path: one database function validates quantity
+  // (1 to 100,000 sqft), recomputes prices/total from the products
+  // table, and inserts order + items together. This is what makes
+  // guest checkout safe without opening the orders table to reads.
+  const { data, error } = await supabase.rpc("place_order", {
+    p_order: orderData,
+    p_items: items,
+  });
+  if (!error && data) {
+    return {
+      ...orderData,
+      id: data.id,
+      status: "PENDING",
+      total_amount: data.total_amount,
+      customer_whatsapp: orderData.customer_whatsapp ?? null,
+      notes: orderData.notes ?? null,
+      user_id: orderData.user_id ?? null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    } as DbOrder;
+  }
+  // Fallback only for a signed-in customer if the function is not
+  // installed yet. Guests get a clear error and can order on WhatsApp.
+  if (!orderData.user_id) {
+    console.error("place_order error:", error);
+    throw error ?? new Error("Guest checkout is not available yet");
+  }
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .insert(orderData)
     .select()
     .single();
   if (orderError) { console.error("createOrder error:", orderError); throw orderError; }
-
   const orderItems = items.map(i => ({ ...i, order_id: order.id }));
   const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
   if (itemsError) { console.error("createOrderItems error:", itemsError); throw itemsError; }
-
   return order;
 }
 
