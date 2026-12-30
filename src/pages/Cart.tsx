@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Trash2, Plus, Minus, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,9 +13,26 @@ import { useAuth } from "@/contexts/AuthContext";
 import { productImageMap } from "@/assets/marbles";
 import { BUSINESS_WHATSAPP_NUMBER, getFeaturedProducts } from "@/lib/product-presentation";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { clampQuantity, clampQuantityInput, isValidQuantity, MAX_QUANTITY_SQFT } from "@/lib/quantity";
 
 const isHiddenDuplicate = (name: string, price: number) =>
   name.toLowerCase() === "ziarat white" && price === 250;
+
+const QuantityInput = ({ name, quantity, onCommit }: { name: string; quantity: number; onCommit: (value: number) => void }) => {
+  const [draft, setDraft] = useState(String(quantity));
+  useEffect(() => { setDraft(String(quantity)); }, [quantity]);
+  const valid = isValidQuantity(draft);
+  return (
+    <span className="flex flex-col items-center gap-1">
+      <input type="number" inputMode="numeric" step={1} min={1} max={MAX_QUANTITY_SQFT}
+        aria-label={`${name} quantity in sqft`} aria-invalid={!valid}
+        value={draft} onChange={event => setDraft(event.target.value)}
+        onBlur={event => { const next = clampQuantityInput(event.target.value, quantity); setDraft(String(next)); onCommit(next); }}
+        className="w-20 rounded border border-border bg-secondary px-2 py-1 text-center text-sm text-foreground outline-none" />
+      {!valid && <span role="alert" className="max-w-28 text-center text-[10px] leading-tight text-destructive">1 se {MAX_QUANTITY_SQFT.toLocaleString()} sqft</span>}
+    </span>
+  );
+};
 
 const Cart = () => {
   const { cart, removeFromCart, updateQuantity } = useCart();
@@ -30,10 +48,8 @@ const Cart = () => {
   const subtotal = items.reduce((sum, item) => sum + Number(item.product.price_per_sqft) * item.quantity, 0);
   const whatsapp = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
 
-  // Quantity is whole sqft only: ignore empty/NaN/decimal input, never below 1.
   const setQuantity = (productId: string, raw: number) => {
-    if (!Number.isFinite(raw)) return;
-    updateQuantity(productId, Math.max(1, Math.round(raw)));
+    updateQuantity(productId, clampQuantity(raw));
   };
 
   const featuredPriced = getFeaturedProducts(products.filter(p =>
@@ -84,8 +100,7 @@ const Cart = () => {
                     <p className="text-sm text-primary">Rs. {price.toLocaleString()}/sqft</p>
                     <div className="mt-2 flex items-center gap-2">
                       <button type="button" aria-label={`Decrease ${item.product.name} quantity`} onClick={() => setQuantity(item.productId, item.quantity - 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Minus className="h-3 w-3" /></button>
-                      <input type="number" inputMode="numeric" step={1} aria-label={`${item.product.name} quantity in sqft`} value={item.quantity} onChange={event => setQuantity(item.productId, Number(event.target.value))} min={1}
-                        className="w-16 rounded border border-border bg-secondary px-2 py-1 text-center text-sm text-foreground outline-none" />
+                      <QuantityInput name={item.product.name} quantity={item.quantity} onCommit={value => setQuantity(item.productId, value)} />
                       <button type="button" aria-label={`Increase ${item.product.name} quantity`} onClick={() => setQuantity(item.productId, item.quantity + 5)} className="flex h-11 w-11 items-center justify-center rounded bg-secondary text-foreground"><Plus className="h-3 w-3" /></button>
                       <span className="text-xs text-muted-foreground">sqft</span>
                     </div>
@@ -104,14 +119,11 @@ const Cart = () => {
               <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span className="text-foreground">Rs. {subtotal.toLocaleString()}</span></div>
               <div className="flex justify-between"><span className="text-muted-foreground">Delivery</span><span className="text-xs text-primary">To be confirmed</span></div>
             </div>
-            <div className="flex justify-between border-t border-border pt-3 font-bold"><span>Total</span><span className="text-primary">Rs. {subtotal.toLocaleString()}</span></div>
+            <div className="flex justify-between border-t border-border pt-3 font-bold"><span>Subtotal (delivery extra)</span><span className="text-primary">Rs. {subtotal.toLocaleString()}</span></div>
             <p className="text-[11px] text-muted-foreground">{settings?.delivery_info}</p>
             <div className="space-y-2">
-              {isAuthenticated ? (
-                <Link to="/checkout"><Button className="w-full gold-gradient text-primary-foreground">Proceed to Checkout</Button></Link>
-              ) : (
-                <Link to="/login" state={{ from: "/checkout", message: "Please login to checkout" }}><Button className="w-full gold-gradient text-primary-foreground">Login to Checkout</Button></Link>
-              )}
+              <Link to="/checkout"><Button className="w-full gold-gradient text-primary-foreground">Proceed to Checkout</Button></Link>
+              {!isAuthenticated && <p className="text-center text-[11px] text-muted-foreground">Login zaroori nahi hai. Guest checkout par naam, phone aur city se order ho jayega.</p>}
               <Link to="/products"><Button variant="outline" className="w-full border-border">Continue Shopping</Button></Link>
             </div>
           </div>

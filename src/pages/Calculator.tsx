@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { calculateMarbleEstimate } from "@/lib/calculator";
 import { getWhatsAppEstimateUrl } from "@/lib/product-presentation";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { MAX_QUANTITY_SQFT } from "@/lib/quantity";
 
 const formatNumber = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
@@ -64,7 +65,7 @@ const Calculator = () => {
     ? [selectedProduct, ...searchableProducts]
     : searchableProducts;
   const roomsNumber = Number(rooms);
-  const roomsInvalid = rooms.trim() === "" || !Number.isInteger(roomsNumber) || roomsNumber < 1;
+  const roomsInvalid = rooms.trim() === "" || !Number.isInteger(roomsNumber) || roomsNumber < 1 || roomsNumber > 1000;
 
   const estimate = calculateMarbleEstimate({
     length: totalLengthFt,
@@ -143,7 +144,7 @@ const Calculator = () => {
                 aria-invalid={roomsInvalid} aria-describedby={roomsInvalid ? "calculator-rooms-error" : undefined}
                 className="mt-1 w-full rounded-lg border border-border bg-secondary px-3 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
               {roomsInvalid && (
-                <p id="calculator-rooms-error" role="alert" className="mt-1 text-xs text-destructive">Rooms poora number likhein, maslan 1, 2 ya 3.</p>
+                <p id="calculator-rooms-error" role="alert" className="mt-1 text-xs text-destructive">Rooms poora number likhein, maslan 1, 2 ya 3. Zyada se zyada 1000 rooms.</p>
               )}
             </div>
             <div>
@@ -197,7 +198,8 @@ const Calculator = () => {
             <Button disabled className="w-full gap-2"><MessageCircle className="h-4 w-4" />Send estimate on WhatsApp</Button>
           )}
 
-          <p className="text-center text-[11px] leading-relaxed text-muted-foreground">This is a material estimate only. Final rate and delivery are confirmed on WhatsApp.</p>
+          {estimate.totalArea > MAX_QUANTITY_SQFT && <p role="alert" className="text-center text-xs text-destructive">Ye area {MAX_QUANTITY_SQFT.toLocaleString()} sqft se zyada hai. Bulk order ke liye WhatsApp par rabta karein.</p>}
+          <p className="text-center text-[11px] leading-relaxed text-muted-foreground">This is a material estimate only. Delivery extra hai, final rate aur delivery WhatsApp par confirm hogi.</p>
         </div>
       </main>
       <Footer />

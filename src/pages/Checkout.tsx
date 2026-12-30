@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useDocumentTitle } from "@/hooks/use-document-title";
 import { BUSINESS_WHATSAPP_NUMBER } from "@/lib/product-presentation";
 
-const areas = ["Gulshan-e-Iqbal", "DHA", "Clifton", "North Nazimabad", "Korangi", "Malir", "Saddar", "PECHS", "Gulistan-e-Jauhar", "Other"];
+
 
 const PaymentDetails = () => {
   const { toast } = useToast();
@@ -64,6 +64,7 @@ const Checkout = () => {
   const [phone, setPhone] = useState(profile?.phone || "");
   const [whatsapp, setWhatsapp] = useState(profile?.phone || "");
   const [area, setArea] = useState("");
+  const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
   const [orderType, setOrderType] = useState<"STANDARD" | "BULK">("STANDARD");
   const [notes, setNotes] = useState("");
@@ -85,7 +86,7 @@ const Checkout = () => {
         customer_phone: phone,
         customer_whatsapp: whatsapp,
         customer_address: `${address}, ${area}`,
-        city: "Karachi",
+        city: city.trim(),
         order_type: orderType,
         notes: notes || undefined,
         total_amount: total,
@@ -108,7 +109,7 @@ const Checkout = () => {
     }
   };
   if (orderNumber) {
-    const summary = `*BS Marble Karachi - Order*\nOrder: ${orderNumber}\n${items.map(i => `• ${i.name} (${i.quantity} sqft)`).join("\n")}\nTotal: Rs. ${total.toLocaleString()}`;
+    const summary = `*BS Marble Karachi - Order*\nOrder: ${orderNumber}\n${items.map(i => `• ${i.name} (${i.quantity} sqft)`).join("\n")}\nSubtotal (delivery extra): Rs. ${total.toLocaleString()}`;
     const wa = settings?.whatsapp_number || BUSINESS_WHATSAPP_NUMBER;
     return (
       <div className="min-h-screen bg-background pb-20 md:pb-0">
@@ -124,7 +125,7 @@ const Checkout = () => {
                 <Button variant="outline" className="gap-2 border-green-500/30 text-green-400"><MessageCircle className="w-4 h-4" />Share via WhatsApp</Button>
               </a>
             )}
-            <Button onClick={() => navigate("/orders")} className="gold-gradient text-primary-foreground">View Orders</Button>
+            {user ? <Button onClick={() => navigate("/orders")} className="gold-gradient text-primary-foreground">View Orders</Button> : <Button onClick={() => navigate("/products")} className="gold-gradient text-primary-foreground">Continue Shopping</Button>}
           </div>
         </div>
         <Footer />
@@ -136,7 +137,8 @@ const Checkout = () => {
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       <TopBar />
       <div className="container mx-auto px-4 py-6">
-        <h1 className="font-heading text-3xl font-bold text-foreground mb-6">Checkout</h1>
+        <h1 className="font-heading text-3xl font-bold text-foreground mb-2">Checkout</h1>
+        {!user && <p className="mb-6 text-sm text-muted-foreground">Guest checkout hai, login zaroori nahi. Naam, phone, city aur address likh kar order kar dein.</p>}
         <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           <div className="space-y-4">
             <h2 className="font-heading text-xl font-semibold text-foreground">Delivery Details</h2>
@@ -154,12 +156,15 @@ const Checkout = () => {
                 <input value={whatsapp} onChange={e => setWhatsapp(e.target.value)} required className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
               </div>
             </div>
-            <div>
-              <label className="text-sm text-muted-foreground">Area *</label>
-              <Select value={area} onValueChange={setArea}>
-                <SelectTrigger className="mt-1 bg-secondary"><SelectValue placeholder="Select area" /></SelectTrigger>
-                <SelectContent>{areas.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
-              </Select>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-sm text-muted-foreground">City *</label>
+                <input value={city} onChange={e => setCity(e.target.value)} required autoComplete="address-level2" placeholder="e.g. Karachi" className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              </div>
+              <div>
+                <label className="text-sm text-muted-foreground">Area *</label>
+                <input value={area} onChange={e => setArea(e.target.value)} required placeholder="e.g. Gulshan-e-Iqbal" className="w-full mt-1 px-3 py-2.5 rounded-lg bg-secondary border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+              </div>
             </div>
             <div>
               <label className="text-sm text-muted-foreground">Address *</label>
@@ -195,9 +200,9 @@ const Checkout = () => {
               ))}
             </div>
             <div className="border-t border-border pt-3 flex justify-between font-bold text-lg">
-              <span>Total</span><span className="text-primary">Rs. {total.toLocaleString()}</span>
+              <span>Subtotal (delivery extra)</span><span className="text-primary">Rs. {total.toLocaleString()}</span>
             </div>
-            <Button type="submit" className="w-full gold-gradient text-primary-foreground font-semibold" disabled={!area || submitting}>
+            <Button type="submit" className="w-full gold-gradient text-primary-foreground font-semibold" disabled={!area.trim() || !city.trim() || items.length === 0 || submitting}>
               {submitting ? <><Loader2 className="w-4 h-4 animate-spin mr-2" />Placing Order...</> : "Place Order"}
             </Button>
           </div>

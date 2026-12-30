@@ -20,6 +20,7 @@ import { productImageMap } from "@/assets/marbles";
 import { getWhatsAppOrderUrl } from "@/lib/product-presentation";
 import { productSlug } from "@/lib/product-slug";
 import { useDocumentTitle } from "@/hooks/use-document-title";
+import { clampQuantityInput, isValidQuantity, MAX_QUANTITY_SQFT } from "@/lib/quantity";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 
 const stockColors: Record<string, string> = { IN_STOCK: "text-green-400", LIMITED: "text-yellow-400", OUT_OF_STOCK: "text-red-400" };
@@ -32,7 +33,9 @@ const ProductDetail = () => {
   const { isAuthenticated, loading: authLoading } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  const [qty, setQty] = useState(10);
+  const [qtyInput, setQtyInput] = useState("10");
+  const qty = clampQuantityInput(qtyInput, 10);
+  const qtyValid = isValidQuantity(qtyInput);
   const [imgIdx, setImgIdx] = useState(0);
   const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
   // Accept both old UUID links and new readable slug links
@@ -123,10 +126,6 @@ const ProductDetail = () => {
   const price = Number(product.price_per_sqft);
   const isPremiumEnquiry = !(price > 0);
   const thicknessArr = product.thickness_options || [];
-  const parseAreaInput = (value: string) => {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
-  };
   const handleAddToCart = () => {
     addToCart(product.id, qty);
     toast({ title: "Added to Cart", description: `${product.name} (${qty} sqft) added.` });
@@ -205,13 +204,17 @@ const ProductDetail = () => {
               <div className="space-y-3 pt-2">
                 <div className="flex flex-wrap items-center gap-3">
                   <label htmlFor="product-quantity" className="text-sm text-muted-foreground">Quantity (sqft):</label>
-                  <input id="product-quantity" type="number" inputMode="decimal" value={qty} onChange={event => setQty(parseAreaInput(event.target.value))} min={1}
-                    className="h-11 w-24 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
-                  <span className="text-sm text-muted-foreground" aria-live="polite">= Rs. {(qty * price).toLocaleString()}</span>
+                  <input id="product-quantity" type="number" inputMode="numeric" value={qtyInput} min={1} max={MAX_QUANTITY_SQFT} step={1}
+                    onChange={event => setQtyInput(event.target.value)}
+                    onBlur={event => setQtyInput(String(clampQuantityInput(event.target.value, 10)))}
+                    aria-invalid={!qtyValid} aria-describedby={!qtyValid ? "product-quantity-error" : undefined}
+                    className="h-11 w-28 rounded-lg border border-border bg-secondary px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/30" />
+                  <span className="text-sm text-muted-foreground" aria-live="polite">{qtyValid ? `= Rs. ${(qty * price).toLocaleString()}` : ""}</span>
                 </div>
+                {!qtyValid && <p id="product-quantity-error" role="alert" className="text-xs text-destructive">Quantity 1 se {MAX_QUANTITY_SQFT.toLocaleString()} sqft ke darmiyan likhein. Is se zyada bulk order ke liye WhatsApp karein.</p>}
                 <div className="flex gap-2">
-                  <Button onClick={handleAddToCart} className="min-h-12 flex-1 gap-2 gold-gradient text-primary-foreground"><ShoppingCart className="h-4 w-4" aria-hidden="true" /> Add to Cart</Button>
-                  <Button onClick={() => { handleAddToCart(); navigate("/cart"); }} variant="outline" className="min-h-12 flex-1 border-primary/30 text-foreground">Buy Now</Button>
+                  <Button onClick={handleAddToCart} disabled={!qtyValid} className="min-h-12 flex-1 gap-2 gold-gradient text-primary-foreground"><ShoppingCart className="h-4 w-4" aria-hidden="true" /> Add to Cart</Button>
+                  <Button onClick={() => { handleAddToCart(); navigate("/cart"); }} disabled={!qtyValid} variant="outline" className="min-h-12 flex-1 border-primary/30 text-foreground">Buy Now</Button>
                 </div>
               </div>
             )}
