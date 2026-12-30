@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { clampQuantity } from "@/lib/quantity";
 
 export interface CartItem {
   id?: string;
@@ -79,11 +80,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [cart, isAuthenticated]);
 
-  const addToCart = async (productId: string, quantity: number) => {
+  const addToCart = async (productId: string, rawQuantity: number) => {
+    const quantity = clampQuantity(rawQuantity);
     if (isAuthenticated && user) {
       const existing = cart.find(i => i.productId === productId);
       if (existing && existing.id) {
-        const newQty = existing.quantity + quantity;
+        const newQty = clampQuantity(existing.quantity + quantity);
         await supabase.from("cart").update({ quantity: newQty }).eq("id", existing.id);
       } else {
         await supabase.from("cart").insert({ user_id: user.id, product_id: productId, quantity });
@@ -92,7 +94,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     } else {
       setCart(prev => {
         const existing = prev.find(i => i.productId === productId);
-        if (existing) return prev.map(i => i.productId === productId ? { ...i, quantity: i.quantity + quantity } : i);
+        if (existing) return prev.map(i => i.productId === productId ? { ...i, quantity: clampQuantity(i.quantity + quantity) } : i);
         return [...prev, { productId, quantity }];
       });
     }
@@ -108,8 +110,9 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const updateQuantity = async (productId: string, quantity: number) => {
-    if (quantity <= 0) return removeFromCart(productId);
+  const updateQuantity = async (productId: string, rawQuantity: number) => {
+    if (rawQuantity <= 0) return removeFromCart(productId);
+    const quantity = clampQuantity(rawQuantity);
     if (isAuthenticated && user) {
       const item = cart.find(i => i.productId === productId);
       if (item?.id) await supabase.from("cart").update({ quantity }).eq("id", item.id);

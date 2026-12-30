@@ -60,7 +60,7 @@ const App = () => (
                       <Route path="/products" element={<Products />} />
                       <Route path="/product/:id" element={<ProductDetail />} />
                       <Route path="/cart" element={<Cart />} />
-                      <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+                      <Route path="/checkout" element={<Checkout />} />
                       <Route path="/orders" element={<MyOrders />} />
                       <Route path="/profile" element={<Profile />} />
                       <Route path="/calculator" element={<Calculator />} />
